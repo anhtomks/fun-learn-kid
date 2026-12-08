@@ -104,6 +104,11 @@
   }
   .tab .ico { font-size: 28px; }
   .tab.on { background: var(--c3); outline: 3px solid var(--ink); }
+  .shape-btn {
+    width: min(38vw, 190px); aspect-ratio: 1; border-radius: 28px; background: var(--card);
+    box-shadow: var(--shadow); display: grid; place-items: center; padding: 14px;
+  }
+  .shape-btn svg { width: 100%; height: 100%; pointer-events: none; }
   .color-obj {
     width: min(38vw, 190px); aspect-ratio: 1; border-radius: 28px; background: var(--card);
     box-shadow: var(--shadow); font-size: clamp(64px, 13vw, 110px); display: grid; place-items: center;
@@ -631,6 +636,34 @@ const COLOR_OBJECTS = [
   { e: "☁️", c: "white",  vi: "đám mây",         en: "cloud" },
   { e: "⛄", c: "white",  vi: "người tuyết",     en: "snowman" },
   { e: "🥚", c: "white",  vi: "quả trứng",       en: "egg" },
+];
+
+// Shapes for "Find the red star!" rounds. svg(fill) returns SVG content in a 100×100 box.
+const OUTLINE = `stroke="#3b2f4a" stroke-width="4" stroke-linejoin="round"`;
+const COLOR_SHAPES = [
+  { id: "star", vi: "ngôi sao", en: "star", svg: f =>
+    `<polygon ${OUTLINE} fill="${f}" points="50,5 61,38 96,38 68,59 79,93 50,72 21,93 32,59 4,38 39,38"/>` },
+  { id: "heart", vi: "trái tim", en: "heart", svg: f =>
+    `<path ${OUTLINE} fill="${f}" d="M50 90 C20 66 5 49 5 31 C5 15 17 6 30 6 C40 6 47 12 50 19 C53 12 60 6 70 6 C83 6 95 15 95 31 C95 49 80 66 50 90 Z"/>` },
+  { id: "flower", vi: "bông hoa", en: "flower", svg: f =>
+    [[50, 22], [77, 42], [67, 74], [33, 74], [23, 42]].map(([x, y]) => `<circle ${OUTLINE} fill="${f}" cx="${x}" cy="${y}" r="19"/>`).join("") +
+    `<circle ${OUTLINE} fill="#fff8e7" cx="50" cy="50" r="15"/>` },
+  { id: "fish", vi: "con cá", en: "fish", svg: f =>
+    `<polygon ${OUTLINE} fill="${f}" points="30,50 4,28 10,50 4,72"/>` +
+    `<ellipse ${OUTLINE} fill="${f}" cx="56" cy="50" rx="38" ry="26"/>` +
+    `<circle fill="#3b2f4a" cx="76" cy="45" r="5"/>` },
+  { id: "car", vi: "chiếc ô tô", en: "car", svg: f =>
+    `<path ${OUTLINE} fill="${f}" d="M6 70 L6 52 Q8 44 18 44 L30 43 L40 26 L68 26 L80 43 L90 45 Q96 47 96 56 L96 70 Z"/>` +
+    `<path ${OUTLINE} fill="#e8f4ff" d="M36 43 L44 31 L56 31 L56 43 Z"/>` +
+    `<path ${OUTLINE} fill="#e8f4ff" d="M61 31 L66 31 L74 43 L61 43 Z"/>` +
+    `<circle ${OUTLINE} fill="#3b2f4a" cx="27" cy="72" r="10"/><circle ${OUTLINE} fill="#3b2f4a" cx="75" cy="72" r="10"/>` },
+  { id: "butterfly", vi: "con bướm", en: "butterfly", svg: f =>
+    `<ellipse ${OUTLINE} fill="${f}" cx="30" cy="34" rx="22" ry="18" transform="rotate(-25 30 34)"/>` +
+    `<ellipse ${OUTLINE} fill="${f}" cx="70" cy="34" rx="22" ry="18" transform="rotate(25 70 34)"/>` +
+    `<ellipse ${OUTLINE} fill="${f}" cx="34" cy="67" rx="16" ry="13" transform="rotate(25 34 67)"/>` +
+    `<ellipse ${OUTLINE} fill="${f}" cx="66" cy="67" rx="16" ry="13" transform="rotate(-25 66 67)"/>` +
+    `<ellipse fill="#3b2f4a" cx="50" cy="52" rx="6" ry="30"/>` +
+    `<path stroke="#3b2f4a" stroke-width="3" fill="none" stroke-linecap="round" d="M47 24 Q40 10 33 9 M53 24 Q60 10 67 9"/>` },
 ];
 
 /** Pick a random item, avoiding the previous pick so rounds don't repeat. */
@@ -1534,10 +1567,48 @@ $("colorSpeak").addEventListener("click", () => {
 
 let lastColor = null;
 
+let lastShape = null;
+
 function newColorRound() {
   colorLocked = false;
   $("balloonArea").innerHTML = "";
-  if (Math.random() < 0.5) balloonRound(); else objectRound();
+  const r = Math.random();
+  if (r < 0.3) balloonRound();
+  else if (r < 0.6) objectRound();
+  else shapeRound();
+}
+
+/** "Find the red star!" — 4 copies of one shape in different colors. */
+function shapeRound() {
+  const shape = pickFresh(COLOR_SHAPES, lastShape);
+  lastShape = shape;
+  const target = pickFresh(GAME_COLORS, lastColor);
+  lastColor = target;
+  const picks = shuffle([target, ...shuffle(GAME_COLORS.filter(c => c !== target)).slice(0, 3)]);
+  colorQuestion = [`Tìm ${shape.vi} màu ${target.vi}!`, `Find the ${target.en} ${shape.en}!`, `q.shape.${shape.id}.${target.en}`];
+  label($("colorPrompt"), ...colorQuestion);
+  askQuestion("colorSpeak", ...colorQuestion);
+
+  picks.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "shape-btn";
+    b.setAttribute("aria-label", `${c.en} ${shape.en}`);
+    b.innerHTML = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${shape.svg(c.hex)}</svg>`;
+    b.addEventListener("click", () => {
+      if (colorLocked) return;
+      if (c === target) {
+        colorLocked = true;
+        updateProgress(p => { p.stats.colors++; });
+        animate(b, "bounce");
+        nextRoundAfterPraise("colors", newColorRound, `${capFirst(shape.vi)} màu ${c.vi}.`, `The ${shape.en} is ${c.en}.`);
+      } else {
+        animate(b, "shake"); sfx.oops();
+        say([{ vi: `Đây là ${shape.vi} màu ${c.vi}.`, en: `This ${shape.en} is ${c.en}.` },
+             { vi: RETRY[0], en: RETRY[1], key: "retry" }]);
+      }
+    });
+    $("balloonArea").appendChild(b);
+  });
 }
 
 /** "Find the red balloon!" */
