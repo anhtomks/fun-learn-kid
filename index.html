@@ -448,11 +448,11 @@
     <div class="modal hide" id="profileForm">
       <div class="modal-card">
         <div class="form-title prompt" id="formTitle"></div>
-        <input id="nameInput" maxlength="16" autocomplete="off" placeholder="Bin, Na, Su…">
+        <input id="nameInput" maxlength="16" autocomplete="off" placeholder="Bin, Na, Su…" data-en-placeholder="Bin, Mia, Leo…">
         <div class="avatar-pick" id="avatarPick"></div>
         <div class="form-actions">
-          <button class="btn-ghost" id="formCancel">Hủy</button>
-          <button class="btn-main" id="formSave">✅ Xong</button>
+          <button class="btn-ghost" id="formCancel" data-en="Cancel">Hủy</button>
+          <button class="btn-main" id="formSave" data-en="✅ Done">✅ Xong</button>
         </div>
       </div>
     </div>
@@ -463,11 +463,11 @@
     <div class="rec-top">
       <div class="tabs" id="recTabs"></div>
       <div class="lang rec-lang" id="recLang">
-        <button data-l="vi">🇻🇳 Tiếng Việt</button>
+        <button data-l="vi" data-en="🇻🇳 Vietnamese">🇻🇳 Tiếng Việt</button>
         <button data-l="en">🇬🇧 English</button>
       </div>
     </div>
-    <div class="rec-hint">
+    <div class="rec-hint" data-en="Tap 🎙️ and read the sentence, tap ⏹️ to stop (it stops by itself after 8 seconds). Your voice replaces the computer voice. Tap a sentence to hear it.">
       Bấm 🎙️ rồi đọc câu, bấm ⏹️ để dừng (tự dừng sau 8 giây). Giọng bố mẹ sẽ thay giọng máy.
       Bấm vào chữ để nghe thử.
     </div>
@@ -518,7 +518,7 @@
     <div class="modal-card">
       <div class="form-title prompt" id="gateQ"></div>
       <div class="gate-answers" id="gateAnswers"></div>
-      <div class="form-actions"><button class="btn-ghost" id="gateCancel">Hủy</button></div>
+      <div class="form-actions"><button class="btn-ghost" id="gateCancel" data-en="Cancel">Hủy</button></div>
     </div>
   </div>
 
@@ -1501,7 +1501,8 @@ function showProfiles() {
       del.className = "round del"; del.textContent = "🗑️"; del.setAttribute("aria-label", "Xóa");
       del.addEventListener("click", e => {
         e.stopPropagation();
-        if (confirm(`Xóa bé "${p.name}"? Toàn bộ sao và tranh tô của bé sẽ mất.`)) { deleteProfile(p); showProfiles(); }
+        if (confirm(tr(`Xóa bé "${p.name}"? Toàn bộ sao và tranh tô của bé sẽ mất.`,
+                       `Remove "${p.name}"? All of their stars and pictures will be lost.`))) { deleteProfile(p); showProfiles(); }
       });
       c.appendChild(del);
     }
@@ -1614,7 +1615,10 @@ function go(screen) {
   if (screen === "draw") startDraw();
   if (screen === "coloring") showGallery();
   if (screen === "profiles") { manageMode = false; showProfiles(); }
-  if (screen === "voices") showRecorder();
+  if (screen === "voices") {
+    if (prev !== "voices") recLang = mode === "en" ? "en" : "vi";
+    showRecorder();
+  }
   if (GAMES[screen]) GAMES[screen].start();
 }
 
@@ -1627,8 +1631,35 @@ document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", 
 }));
 $("backBtn").addEventListener("click", () => { sfx.tap(); go("home"); });
 
+/** Pick the Vietnamese or English text for the parent-facing UI ("VI+EN" shows Vietnamese). */
+const tr = (vi, en) => (mode === "en" ? en : vi);
+
+/**
+ * Fixed text in the page follows the language too:
+ * - elements with data-en="…" swap their text (the Vietnamese original is kept in data-vi)
+ * - inputs with data-en-placeholder swap their placeholder
+ * - home tiles show only the chosen language (both in VI+EN mode)
+ */
+function applyStaticLang() {
+  document.querySelectorAll("[data-en]").forEach(el => {
+    if (el.dataset.vi === undefined) el.dataset.vi = el.textContent;
+    el.textContent = mode === "en" ? el.dataset.en : el.dataset.vi;
+  });
+  document.querySelectorAll("[data-en-placeholder]").forEach(el => {
+    if (el.dataset.viPlaceholder === undefined) el.dataset.viPlaceholder = el.placeholder;
+    el.placeholder = mode === "en" ? el.dataset.enPlaceholder : el.dataset.viPlaceholder;
+  });
+  document.querySelectorAll(".tile").forEach(t => {
+    const vi = t.querySelector(".vi"), en = t.querySelector(".en");
+    if (vi.dataset.vi === undefined) vi.dataset.vi = vi.textContent;
+    vi.textContent = mode === "en" ? en.textContent : vi.dataset.vi;
+    en.classList.toggle("hide", mode !== "both");
+  });
+}
+
 function renderLang() {
   document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+  applyStaticLang();
 }
 document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", () => {
   mode = b.dataset.mode; store.set("lang", mode); renderLang(); sfx.tap();
@@ -3184,7 +3215,7 @@ function showRecorder() {
     t.className = "tab" + (g === group ? " on" : "");
     t.innerHTML = `<span class="ico"></span><span class="txt"></span>`;
     t.querySelector(".ico").textContent = g.e;
-    t.querySelector(".txt").textContent = `${g.vi} ${done}/${items.length}`;
+    t.querySelector(".txt").textContent = `${tr(g.vi, g.en)} ${done}/${items.length}`;
     t.addEventListener("click", () => { sfx.tap(); recGroup = g.id; stopRecording(true); showRecorder(); $("recList").scrollTop = 0; });
     tabs.appendChild(t);
   });
@@ -3213,7 +3244,9 @@ function recRow(item) {
   text.className = "rt";
   text.innerHTML = "<b></b><small></small>";
   text.querySelector("b").textContent = item[recLang];
-  text.querySelector("small").textContent = isRec ? "🔴 Đang thu… đọc to nhé!" : has ? "✓ Giọng bố mẹ" : "Giọng máy";
+  text.querySelector("small").textContent = isRec
+    ? tr("🔴 Đang thu… đọc to nhé!", "🔴 Recording… read it aloud!")
+    : has ? tr("✓ Giọng bố mẹ", "✓ Your voice") : tr("Giọng máy", "Computer voice");
   text.addEventListener("click", () => previewPhrase(item));
 
   const recBtn = document.createElement("button");
@@ -3228,7 +3261,8 @@ function recRow(item) {
   delBtn.setAttribute("aria-label", "Xóa bản thu");
   delBtn.disabled = !has || isRec;
   delBtn.addEventListener("click", async () => {
-    if (!confirm(`Xóa bản thu "${item[recLang]}"? App sẽ dùng lại giọng máy.`)) return;
+    if (!confirm(tr(`Xóa bản thu "${item[recLang]}"? App sẽ dùng lại giọng máy.`,
+                    `Delete the recording "${item[recLang]}"? The app will use the computer voice again.`))) return;
     await deleteVoice(id); showRecorder();
   });
 
@@ -3249,15 +3283,15 @@ function previewPhrase(item) {
 async function startRecording(item) {
   stopRecording(true);
   stopVoice();
-  if (!voiceDB) { alert("Trình duyệt này không cho lưu bản thu (cần bật bộ nhớ trang web)."); return; }
+  if (!voiceDB) { alert(tr("Trình duyệt này không cho lưu bản thu (cần bật bộ nhớ trang web).", "This browser can't save recordings (site storage must be allowed).")); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-    alert("Trình duyệt này không hỗ trợ thu âm. Hãy thử Chrome hoặc Safari mới.");
+    alert(tr("Trình duyệt này không hỗ trợ thu âm. Hãy thử Chrome hoặc Safari mới.", "This browser can't record audio. Please try a recent Chrome or Safari."));
     return;
   }
   try {
     micStream = micStream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
   } catch {
-    alert("Chưa mở được micro. Hãy cho phép trang dùng micro rồi thử lại.");
+    alert(tr("Chưa mở được micro. Hãy cho phép trang dùng micro rồi thử lại.", "Couldn't open the microphone. Please allow microphone access and try again."));
     return;
   }
   const lang = recLang;
@@ -3277,7 +3311,7 @@ async function startRecording(item) {
         const a = new Audio(voiceURLs.get(id));   // play it back so parents can check
         voiceAudio = a;
         a.play().catch(() => {});
-      } catch { alert("Không lưu được bản thu. Bộ nhớ trình duyệt có thể đã đầy."); }
+      } catch { alert(tr("Không lưu được bản thu. Bộ nhớ trình duyệt có thể đã đầy.", "Couldn't save the recording. The browser storage may be full.")); }
     }
     if (current === "voices") showRecorder();
   };

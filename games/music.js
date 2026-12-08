@@ -8,6 +8,7 @@
     { f: 392.0, vi: "Son", en: "G", color: "#48dbfb" }, { f: 440.0, vi: "La", en: "A", color: "#54a0ff" },
     { f: 493.88, vi: "Si", en: "B", color: "#a55eea" }, { f: 523.25, vi: "Đô", en: "C", color: "#ff6b9d" },
   ];
+  const SOLFEGE_EN = ["Do", "Re", "Mi", "Fa", "Sol", "La", "Ti", "Do"];   // English sol-fa names under each key
   // Melodies as note indexes (0 = low Đô … 7 = high Đô). Both tunes are traditional / public domain.
   const SONGS = [
     { id: "twinkle", e: "⭐", vi: "Ngôi sao nhỏ", en: "Twinkle Twinkle", notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
@@ -198,7 +199,7 @@
       k.dataset.i = i;
       k.innerHTML = `<span></span><small></small>`;
       k.querySelector("span").textContent = mode === "en" ? nt.en : nt.vi;
-      k.querySelector("small").textContent = mode === "en" ? nt.vi : nt.en;
+      k.querySelector("small").textContent = mode === "en" ? SOLFEGE_EN[i] : nt.en;
       playable(k, () => { pianoNote(nt.f); songStep(i); });
       row.appendChild(k);
     });
