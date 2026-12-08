@@ -61,8 +61,8 @@
   /* ---------- Home ---------- */
   .menu {
     flex: 1; display: flex; flex-wrap: wrap; gap: 20px;
-    justify-content: center; align-content: center;
-    max-width: 1000px; width: 100%; margin: 0 auto; overflow-y: auto;
+    justify-content: center; align-content: center; align-content: safe center;
+    max-width: 1100px; width: 100%; margin: 0 auto; overflow-y: auto; padding: 4px 4px 14px;
   }
   .tile {
     flex: 0 0 calc((100% - 40px) / 3);
@@ -285,8 +285,16 @@
   .gate-answers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .gate-answers button { font-size: 34px; font-weight: 800; background: #f6f0e2; border-radius: 18px; padding: 14px 0; }
 
+  /* 14 games: 5 per row on tablets/computers, 4 on small tablets */
+  @media (min-width: 600px) {
+    .menu { gap: 16px; }
+    .tile { flex-basis: calc((100% - 48px) / 4); min-height: 132px; padding: 12px; border-radius: 28px; }
+    .tile .ico { font-size: 52px; }
+    .tile .vi { font-size: 22px; margin-top: 4px; }
+    .tile .en { font-size: 15px; }
+  }
   @media (min-width: 900px) {
-    .tile { flex-basis: calc((100% - 60px) / 4); min-height: 170px; }
+    .tile { flex-basis: calc((100% - 64px) / 5); }
   }
 
   /* ---------- Letters & numbers ---------- */
@@ -344,7 +352,8 @@
   .trace-stage { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; }
   .trace-board { position: relative; background: #fff; border-radius: 24px; box-shadow: var(--shadow); }
   .trace-board > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .trace-board canvas { touch-action: none; }
+  /* Ink layer sits on top of the dashed guide, so it must be see-through */
+  .trace-board canvas { touch-action: none; background: transparent; box-shadow: none; border-radius: 0; }
   .trace-board .win {
     display: grid; place-items: center; font-size: 110px; pointer-events: none;
     animation: popin .4s backwards;
@@ -539,6 +548,24 @@
       </button>
       <button class="tile" style="background:var(--c6)" data-go="vehicles">
         <span class="ico">🚗</span><span class="vi">Xe cộ</span><span class="en">Vehicles</span>
+      </button>
+      <button class="tile" style="background:#9fd8ff" data-go="puzzle">
+        <span class="ico">🧩</span><span class="vi">Ghép hình</span><span class="en">Puzzles</span>
+      </button>
+      <button class="tile" style="background:#ffd98a" data-go="sort">
+        <span class="ico">🗂️</span><span class="vi">Phân loại</span><span class="en">Sorting</span>
+      </button>
+      <button class="tile" style="background:#d6b8ff" data-go="story">
+        <span class="ico">📖</span><span class="vi">Truyện tranh</span><span class="en">Stories</span>
+      </button>
+      <button class="tile" style="background:#a8e6b8" data-go="routine">
+        <span class="ico">🪥</span><span class="vi">Thói quen</span><span class="en">Daily habits</span>
+      </button>
+      <button class="tile" style="background:#ffb3a7" data-go="music">
+        <span class="ico">🎹</span><span class="vi">Nhạc cụ</span><span class="en">Music</span>
+      </button>
+      <button class="tile" style="background:#c7e37a" data-go="compare">
+        <span class="ico">⚖️</span><span class="vi">So sánh</span><span class="en">More or less</span>
       </button>
     </div>
   </section>
@@ -1376,6 +1403,7 @@ profiles.forEach(p => {
   p.stats.letters = p.stats.letters || [];
   p.stats.numbers = p.stats.numbers || [];
   p.stats.traced = p.stats.traced || [];
+  p.stats.wins = p.stats.wins || {};
 });
 let profile = profiles.find(p => p.id === store.get("currentProfile", "")) || null;
 let manageMode = false;
@@ -1383,6 +1411,11 @@ let formEditing = null;
 let formAvatar = AVATARS[0];
 
 function saveProfiles() { store.set("profiles", profiles); }
+
+/** Count one finished round/level for a game, e.g. addWin("puzzle"). */
+function addWin(game) {
+  updateProgress(p => { p.stats.wins[game] = (p.stats.wins[game] || 0) + 1; });
+}
 
 /** Change the current child's progress and save it. */
 function updateProgress(fn) {
@@ -1395,7 +1428,7 @@ function createProfile(name, avatar) {
   const p = {
     id: "p" + Date.now().toString(36),
     name, avatar, stars: 0, countStreak: 0,
-    stats: { animals: [], vehicles: [], letters: [], numbers: [], traced: [], count: 0, colors: 0, pictures: [] },
+    stats: { animals: [], vehicles: [], letters: [], numbers: [], traced: [], wins: {}, count: 0, colors: 0, pictures: [] },
   };
   // The very first child inherits progress made before profiles existed.
   if (!profiles.length) {
@@ -1452,7 +1485,8 @@ function showProfiles() {
     c.querySelector(".sr").textContent = `⭐ ${p.stars}`;
     c.querySelector(".st").textContent =
       `🐶 ${s.animals.length}/${ANIMALS.length} · 🚗 ${s.vehicles.length}/${VEHICLES.length} · ` +
-      `🔤 ${s.letters.length}/${ABC_VI.length + ABC_EN.length} · 🔢 ${s.numbers.length}/11 · ✍️ ${s.traced.length}/${TRACE_ITEMS.length} · 🍎 ${s.count} · 🎈 ${s.colors} · 🎨 ${s.pictures.length}/${PICTURES.length}`;
+      `🔤 ${s.letters.length}/${ABC_VI.length + ABC_EN.length} · 🔢 ${s.numbers.length}/11 · ✍️ ${s.traced.length}/${TRACE_ITEMS.length} · ` +
+      `🧩 ${s.wins.puzzle || 0} · 🗂️ ${s.wins.sort || 0} · 📖 ${s.wins.story || 0} · 🪥 ${s.wins.routine || 0} · ⚖️ ${s.wins.compare || 0} · 🍎 ${s.count} · 🎈 ${s.colors} · 🎨 ${s.pictures.length}/${PICTURES.length}`;
     c.addEventListener("click", () => {
       sfx.tap();
       if (manageMode) openForm(p); else selectProfile(p);
@@ -1525,6 +1559,14 @@ $("profileChip").addEventListener("click", () => { sfx.tap(); go("profiles"); sp
 /* =========================================================
    NAVIGATION
    ========================================================= */
+/**
+ * Games in games/*.js register themselves here:
+ *   GAMES.id = { title: [vi, en], start(), stop()?, ownIntro? }
+ * ownIntro = the game reads its own first question, so the home tile doesn't read the title.
+ */
+const GAMES = {};
+const titleOf = screen => TITLES[screen] || (GAMES[screen] && GAMES[screen].title) || ["", ""];
+
 const TITLES = {
   profiles:["Bé là ai?", "Who's playing?"],
   voices:  ["Giọng bố mẹ", "Parent voice"],
@@ -1541,11 +1583,12 @@ const TITLES = {
 let current = "home";
 
 function go(screen) {
+  const prev = current;
   current = screen;
   roundToken++;   // cancel any pending "next round" from the previous screen
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === screen));
   $("backBtn").classList.toggle("hide", screen === "home" || (screen === "profiles" && !profile));
-  const [vi, en] = TITLES[screen];
+  const [vi, en] = titleOf(screen);
   $("title").innerHTML = "";
   $("title").append(mode === "en" ? en : vi);
   if (mode === "both" || screen === "home") {
@@ -1555,6 +1598,7 @@ function go(screen) {
   stopVoice();
   clearTimeout(vehicleTimer); stopVehicleSound();
   if (screen !== "voices") releaseMic();
+  if (GAMES[prev] && GAMES[prev].stop) GAMES[prev].stop();
   if (screen === "animals") startAnimals();
   if (screen === "vehicles") startVehicles();
   if (screen === "abc") startAbc();
@@ -1566,13 +1610,15 @@ function go(screen) {
   if (screen === "coloring") showGallery();
   if (screen === "profiles") { manageMode = false; showProfiles(); }
   if (screen === "voices") showRecorder();
+  if (GAMES[screen]) GAMES[screen].start();
 }
 
 document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
   sfx.tap();
   go(b.dataset.go);
   // Game screens read their own question; others announce their title.
-  if (!["colors", "count"].includes(b.dataset.go)) speak(...TITLES[b.dataset.go]);
+  const g = GAMES[b.dataset.go];
+  if (!["colors", "count"].includes(b.dataset.go) && !(g && g.ownIntro)) speak(...titleOf(b.dataset.go));
 }));
 $("backBtn").addEventListener("click", () => { sfx.tap(); go("home"); });
 
@@ -2737,7 +2783,7 @@ const DIGIT_STROKES = [
   ["M38 40 L54 28 L54 100"],
   ["M28 44 Q30 28 50 28 Q72 28 72 48 Q72 62 28 100 L74 100"],
   ["M28 36 Q36 28 50 28 Q72 28 72 46 Q72 63 48 64 Q74 65 74 84 Q74 100 50 100 Q34 100 26 90"],
-  ["M64 100 L64 28 L22 78 L80 78"],
+  ["M64 28 L22 78 L80 78", "M64 28 L64 100"],
   ["M72 28 L34 28 L30 60 Q38 56 50 56 Q74 56 74 78 Q74 100 50 100 Q34 100 26 92"],
   ["M70 34 Q62 28 52 28 Q26 28 26 66 Q26 100 51 100 Q74 100 74 79 Q74 58 51 58 Q30 58 27 74"],
   ["M26 28 L76 28 L42 100"],
@@ -2749,8 +2795,8 @@ const DIGIT_STROKES = [
 const TRACE_LINES = [
   ["vline", "Nét thẳng đứng", "Vertical line", ["M50 20 L50 100"]],
   ["hline", "Nét ngang", "Horizontal line", ["M12 60 L88 60"]],
-  ["slash", "Nét xiên phải", "Slanted line", ["M20 20 L80 100"]],
-  ["bslash", "Nét xiên trái", "Slanted line", ["M80 20 L20 100"]],
+  ["slash", "Nét xiên phải", "Slanted line", ["M80 20 L20 100"]],
+  ["bslash", "Nét xiên trái", "Slanted line", ["M20 20 L80 100"]],
   ["curvel", "Nét cong trái", "Curve", ["M68 26 A34 38 0 0 0 68 98"]],
   ["curver", "Nét cong phải", "Curve", ["M32 26 A34 38 0 0 1 32 98"]],
   ["zigzag", "Nét răng cưa", "Zigzag", ["M10 72 L25 44 L40 72 L55 44 L70 72 L85 44"]],
@@ -2917,10 +2963,15 @@ function openTrace(i) {
 
   // Sample points along the guide, and a numbered dot where each stroke starts
   traceSamples = [];
+  const dotSpots = [];
   [...svg.querySelectorAll(".dash")].forEach((path, k) => {
     const len = path.getTotalLength();
-    for (let d = 0; d <= len; d += 1.5) { const pt = path.getPointAtLength(d); traceSamples.push({ x: pt.x, y: pt.y }); }
-    const start = path.getPointAtLength(0);
+    for (let d = 0; d <= len; d += 1.5) { const pt = path.getPointAtLength(d); traceSamples.push({ x: pt.x, y: pt.y, k }); }
+    let start = path.getPointAtLength(0);
+    for (let along = 9; dotSpots.some(q => Math.hypot(q.x - start.x, q.y - start.y) < 10) && along < len; along += 3) {
+      start = path.getPointAtLength(along);
+    }
+    dotSpots.push(start);
     const ns = "http://www.w3.org/2000/svg";
     const dot = document.createElementNS(ns, "circle");
     dot.setAttribute("cx", start.x); dot.setAttribute("cy", start.y); dot.setAttribute("r", 3.6);
@@ -3020,23 +3071,31 @@ function traceScore() {
     for (let i = 1; i < st.pts.length; i++) segs.push([st.pts[i - 1], st.pts[i]]);
   });
   let covered = 0;
+  const perStroke = {};   // stroke index -> [covered, total]
   for (const s of traceSamples) {
-    for (const [a, b] of segs) { if (segDist(s, a, b) <= TRACE_HIT) { covered++; break; } }
+    const ps = perStroke[s.k] || (perStroke[s.k] = [0, 0]);
+    ps[1]++;
+    for (const [a, b] of segs) { if (segDist(s, a, b) <= TRACE_HIT) { covered++; ps[0]++; break; } }
   }
+  const weakest = Math.min(...Object.values(perStroke).map(([c, t]) => c / t));
   let inkPts = 0, outside = 0;
   traceInk.forEach(st => st.pts.forEach(p => {
     inkPts++;
     if (!traceSamples.some(s => Math.abs(s.x - p.x) <= TRACE_FAR && Math.hypot(s.x - p.x, s.y - p.y) <= TRACE_FAR)) outside++;
   }));
-  return { coverage: traceSamples.length ? covered / traceSamples.length : 0, outside: inkPts ? outside / inkPts : 0 };
+  return {
+    coverage: traceSamples.length ? covered / traceSamples.length : 0,
+    weakest: traceSamples.length ? weakest : 0,     // every stroke must be traced, not just most of the picture
+    outside: inkPts ? outside / inkPts : 0,
+  };
 }
 
 function setTraceProgress(v) { $("traceBar").style.width = Math.round(Math.min(1, v) * 100) + "%"; }
 
 function checkTrace() {
-  const { coverage, outside } = traceScore();
+  const { coverage, weakest, outside } = traceScore();
   setTraceProgress(coverage);
-  if (coverage >= 0.85 && outside <= 0.3) {
+  if (coverage >= 0.85 && weakest >= 0.7 && outside <= 0.3) {
     traceDone = true;
     const board = $("traceStage").querySelector(".trace-board");
     board.querySelector("svg").classList.add("done");
@@ -3046,7 +3105,7 @@ function checkTrace() {
     const id = traceItem.id;
     updateProgress(p => { if (!p.stats.traced.includes(id)) p.stats.traced.push(id); });
     praise("Bé tô đẹp quá!", "Beautiful tracing!");
-  } else if (coverage >= 0.85 && !traceHinted) {
+  } else if (coverage >= 0.85 && weakest >= 0.7 && !traceHinted) {
     traceHinted = true;
     speak("Tô theo nét đứt nhé!", "Follow the dashed line!");
   }
@@ -3276,5 +3335,13 @@ if (profile && profiles.length === 1) go("home");
 else go("profiles");
 if (!profiles.length) openForm(null);
 </script>
+<!-- Extra games, each in its own file (they use the helpers above) -->
+<script src="games/shared.js"></script>
+<script src="games/puzzle.js"></script>
+<script src="games/sort.js"></script>
+<script src="games/story.js"></script>
+<script src="games/routine.js"></script>
+<script src="games/music.js"></script>
+<script src="games/compare.js"></script>
 </body>
 </html>
