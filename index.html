@@ -66,6 +66,7 @@
   }
   .tile {
     flex: 0 0 calc((100% - 40px) / 3);
+    min-width: 0;
     border-radius: 32px; padding: 20px; min-height: 180px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     box-shadow: 0 10px 0 rgba(59,47,74,.18); transition: transform .1s;
@@ -284,6 +285,76 @@
   .gate-answers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .gate-answers button { font-size: 34px; font-weight: 800; background: #f6f0e2; border-radius: 18px; padding: 14px 0; }
 
+  @media (min-width: 900px) {
+    .tile { flex-basis: calc((100% - 60px) / 4); min-height: 170px; }
+  }
+
+  /* ---------- Letters & numbers ---------- */
+  .abc-grid {
+    flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); align-content: start;
+    max-width: 1000px; width: 100%; margin: 0 auto; padding: 8px 6px 16px;
+  }
+  .abc-card {
+    position: relative; aspect-ratio: 1; background: var(--card); border-radius: 24px;
+    box-shadow: var(--shadow); display: grid; place-items: center;
+    font-size: 54px; font-weight: 800; line-height: 1;
+  }
+  .abc-card:active { transform: translateY(4px); }
+  .abc-card .pic { position: absolute; right: 8px; bottom: 6px; font-size: 24px; }
+  .abc-card .sub { position: absolute; bottom: 6px; left: 0; right: 0; font-size: 15px; color: var(--muted); }
+  .abc-card.seen::after { content: "⭐"; position: absolute; left: 8px; top: 6px; font-size: 14px; }
+  .spot-card {
+    position: relative; background: var(--card); border-radius: 32px; width: min(720px, 100%);
+    padding: 20px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+    max-height: 100%; overflow-y: auto;
+  }
+  .spot-close { position: absolute; top: 12px; right: 12px; width: 52px; height: 52px; font-size: 22px; }
+  .spot-main { display: flex; align-items: center; justify-content: center; gap: 28px; cursor: pointer; }
+  .spot-letter { font-size: clamp(96px, 20vw, 180px); font-weight: 800; line-height: 1; }
+  .spot-pic { font-size: clamp(90px, 18vw, 160px); line-height: 1; }
+  .spot-word { font-size: clamp(30px, 6vw, 44px); font-weight: 800; text-align: center; }
+  .spot-word .hl { color: #ff4d4d; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; }
+  .spot-word small { display: block; font-size: 20px; color: var(--muted); font-weight: 600; }
+  .spot-objs {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px 10px;
+    font-size: clamp(34px, 7vw, 56px); line-height: 1.1; min-height: 1.2em;
+  }
+  .spot-objs span { animation: popin .35s backwards; }
+  .spot-objs .empty { grid-column: 1 / -1; font-size: 22px; color: var(--muted); font-weight: 700; border: 3px dashed #cbbfa8; border-radius: 18px; padding: 18px 28px; }
+  @keyframes popin { from { transform: scale(0); opacity: 0; } }
+  .spot-nav { display: flex; gap: 18px; margin-top: 6px; }
+  .spot-nav .round { width: 68px; height: 68px; font-size: 30px; }
+
+  /* ---------- Tracing ---------- */
+  .trace-card { position: relative; aspect-ratio: 100 / 118; background: var(--card); border-radius: 22px;
+    box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; align-items: center; }
+  .trace-card:active { transform: translateY(4px); }
+  .trace-card svg { width: 100%; flex: 1; min-height: 0; pointer-events: none; }
+  .trace-card .nm { font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.1; text-align: center; }
+  .trace-card.done::after { content: "✅"; position: absolute; top: 4px; right: 6px; font-size: 18px; }
+  .trace-view { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+  .trace-bar { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .trace-bar .round { width: 54px; height: 54px; font-size: 24px; flex-shrink: 0; }
+  .trace-progress { flex: 0 1 280px; height: 22px; background: #efe6d3; border-radius: 12px; overflow: hidden; }
+  .trace-progress div { height: 100%; width: 0; background: linear-gradient(90deg, #7bd88f, #2fb36a); border-radius: 12px; transition: width .3s; }
+  .trace-main { flex: 1; min-height: 0; display: flex; gap: 10px; }
+  .trace-colors { display: flex; flex-direction: column; gap: 10px; }
+  .trace-colors .swatch { width: 50px; height: 50px; }
+  .trace-stage { flex: 1; min-width: 0; min-height: 0; display: grid; place-items: center; }
+  .trace-board { position: relative; background: #fff; border-radius: 24px; box-shadow: var(--shadow); }
+  .trace-board > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .trace-board canvas { touch-action: none; }
+  .trace-board .win {
+    display: grid; place-items: center; font-size: 110px; pointer-events: none;
+    animation: popin .4s backwards;
+  }
+  svg .trk { fill: none; stroke: #f3ead8; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+  svg .dash { fill: none; stroke: #8f84a0; stroke-width: 1.8; stroke-dasharray: 4 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  svg.done .dash { stroke: #2fb36a; }
+  .trace-card svg .trk { stroke-width: 9; }
+  .trace-card svg .dash { stroke-width: 2.6; stroke-dasharray: 5 4; }
+
   /* ---------- Effects ---------- */
   .bounce { animation: bounce .5s; }
   @keyframes bounce {
@@ -306,6 +377,13 @@
     .tile { flex-basis: calc((100% - 12px) / 2); min-height: 140px; padding: 12px; }
     .cb-gallery { grid-template-columns: repeat(2, 1fr); }
     .profile-chip #chipName { display: none; }
+    .abc-grid { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 10px; }
+    .trace-main { flex-direction: column-reverse; }
+    .trace-colors { flex-direction: row; justify-content: center; }
+    .trace-colors .swatch { width: 42px; height: 42px; }
+    .trace-bar .round { width: 46px; height: 46px; font-size: 20px; }
+    .abc-card { font-size: 42px; border-radius: 20px; }
+    .spot-main { gap: 14px; }
     .rec-row .rt b { font-size: 17px; }
     .rec-row .round { width: 44px; height: 44px; font-size: 20px; }
     .rec-row .ri { font-size: 26px; width: 34px; }
@@ -387,6 +465,45 @@
     <div class="rec-list" id="recList"></div>
   </section>
 
+  <!-- TRACING -->
+  <section class="screen" id="trace">
+    <div class="tabs" id="traceTabs"></div>
+    <div class="abc-grid" id="traceGrid"></div>
+    <div class="trace-view hide" id="traceView">
+      <div class="trace-bar">
+        <button class="round" id="traceList" aria-label="Danh sách">🖼️</button>
+        <button class="round" id="tracePrev" aria-label="Trước">◀️</button>
+        <div class="trace-progress"><div id="traceBar"></div></div>
+        <button class="round" id="traceNext" aria-label="Sau">▶️</button>
+        <button class="round" id="traceClear" aria-label="Tô lại">🔄</button>
+        <button class="round speak-btn" id="traceSay" aria-label="Nghe lại">🔊</button>
+      </div>
+      <div class="trace-main">
+        <div class="trace-colors" id="traceColors"></div>
+        <div class="trace-stage" id="traceStage"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LETTERS & NUMBERS -->
+  <section class="screen" id="abc">
+    <div class="tabs" id="abcTabs"></div>
+    <div class="abc-grid" id="abcGrid"></div>
+  </section>
+  <div class="modal hide" id="spot">
+    <div class="spot-card">
+      <button class="round spot-close" id="spotClose" aria-label="Đóng">✖️</button>
+      <div class="spot-main" id="spotMain"></div>
+      <div class="spot-word" id="spotWord"></div>
+      <div class="spot-objs" id="spotObjs"></div>
+      <div class="spot-nav">
+        <button class="round" id="spotPrev" aria-label="Trước">◀️</button>
+        <button class="round speak-btn" id="spotSay" aria-label="Nghe lại">🔊</button>
+        <button class="round" id="spotNext" aria-label="Sau">▶️</button>
+      </div>
+    </div>
+  </div>
+
   <!-- PARENT GATE -->
   <div class="modal hide" id="gate">
     <div class="modal-card">
@@ -413,6 +530,12 @@
       </button>
       <button class="tile" style="background:var(--c5)" data-go="coloring">
         <span class="ico">🎨</span><span class="vi">Tô màu</span><span class="en">Coloring</span>
+      </button>
+      <button class="tile" style="background:#f7a8c4" data-go="trace">
+        <span class="ico">✍️</span><span class="vi">Tập tô</span><span class="en">Tracing</span>
+      </button>
+      <button class="tile" style="background:#7fd6d0" data-go="abc">
+        <span class="ico">🔤</span><span class="vi">Chữ &amp; Số</span><span class="en">ABC &amp; 123</span>
       </button>
       <button class="tile" style="background:var(--c6)" data-go="vehicles">
         <span class="ico">🚗</span><span class="vi">Xe cộ</span><span class="en">Vehicles</span>
@@ -666,6 +789,63 @@ const COLOR_SHAPES = [
     `<path stroke="#3b2f4a" stroke-width="3" fill="none" stroke-linecap="round" d="M47 24 Q40 10 33 9 M53 24 Q60 10 67 9"/>` },
 ];
 
+// Vietnamese alphabet: [letter, how teachers read it, a word containing it, picture]
+const ABC_VI = [
+  ["A", "A", "áo", "👕"], ["Ă", "Á", "mặt trăng", "🌙"], ["Â", "Ớ", "cái ấm", "🫖"],
+  ["B", "Bờ", "con bò", "🐮"], ["C", "Cờ", "con cá", "🐟"], ["D", "Dờ", "dưa hấu", "🍉"],
+  ["Đ", "Đờ", "đồng hồ", "⏰"], ["E", "E", "em bé", "👶"], ["Ê", "Ê", "con ếch", "🐸"],
+  ["G", "Gờ", "con gà", "🐔"], ["H", "Hờ", "bông hoa", "🌸"], ["I", "I ngắn", "bút chì", "✏️"],
+  ["K", "Ca", "kem", "🍦"], ["L", "Lờ", "quả lê", "🍐"], ["M", "Mờ", "con mèo", "🐱"],
+  ["N", "Nờ", "cái nón", "👒"], ["O", "O", "con ong", "🐝"], ["Ô", "Ô", "ô tô", "🚗"],
+  ["Ơ", "Ơ", "quả ớt", "🌶️"], ["P", "Pờ", "đèn pin", "🔦"], ["Q", "Quờ", "hộp quà", "🎁"],
+  ["R", "Rờ", "con rùa", "🐢"], ["S", "Sờ", "ngôi sao", "⭐"], ["T", "Tờ", "quả táo", "🍎"],
+  ["U", "U", "con cua", "🦀"], ["Ư", "Ư", "sư tử", "🦁"], ["V", "Vờ", "con voi", "🐘"],
+  ["X", "Xờ", "xe đạp", "🚲"], ["Y", "I dài", "máy bay", "✈️"],
+].map(([L, name, w, e]) => ({ id: `vi.${L}`, lang: "vi", L, lower: L.toLowerCase(), name, w, e }));
+
+// English alphabet: [letter, a word containing it, picture]
+const ABC_EN = [
+  ["A", "apple", "🍎"], ["B", "ball", "⚽"], ["C", "cat", "🐱"], ["D", "dog", "🐶"],
+  ["E", "elephant", "🐘"], ["F", "fish", "🐟"], ["G", "grapes", "🍇"], ["H", "house", "🏠"],
+  ["I", "ice cream", "🍦"], ["J", "juice", "🧃"], ["K", "kite", "🪁"], ["L", "lion", "🦁"],
+  ["M", "moon", "🌙"], ["N", "nose", "👃"], ["O", "orange", "🍊"], ["P", "pig", "🐷"],
+  ["Q", "queen", "👸"], ["R", "rabbit", "🐰"], ["S", "sun", "☀️"], ["T", "tree", "🌳"],
+  ["U", "umbrella", "☂️"], ["V", "violin", "🎻"], ["W", "whale", "🐳"], ["X", "fox", "🦊"],
+  ["Y", "yo-yo", "🪀"], ["Z", "zebra", "🦓"],
+].map(([L, w, e]) => ({ id: `en.${L}`, lang: "en", L, lower: L.toLowerCase(), name: L, w, e }));
+
+/** What the app says for a letter, e.g. "Bờ. Con bò." or "B. B is for ball." */
+function letterSentence(it) {
+  if (it.lang === "vi") return `${it.name}. ${capFirst(it.w)}.`;
+  return it.w.startsWith(it.lower) ? `${it.L}. ${it.L} is for ${it.w}.` : `${it.L}. ${capFirst(it.w)} has the letter ${it.L}.`;
+}
+
+/** Remove Vietnamese tone marks but keep letters like ă, â, ê, ô, ơ, ư (so "ặ" still counts as "ă"). */
+const stripTones = t => t.normalize("NFD").replace(/[\u0300\u0301\u0303\u0309\u0323]/g, "").normalize("NFC");
+
+/** Index of the letter inside the word, preferring the last syllable ("con cá" → the c of "cá"). */
+function letterIndex(it) {
+  const w = it.w, plain = it.lang === "vi" ? stripTones(w) : w;
+  if (plain.length !== w.length) return w.indexOf(it.lower);
+  let end = plain.length;
+  while (end > 0) {
+    const start = plain.lastIndexOf(" ", end - 1) + 1;
+    const i = plain.slice(start, end).indexOf(it.lower);
+    if (i >= 0) return start + i;
+    end = start - 1;
+  }
+  return -1;
+}
+
+/** "apples" → "apple", "strawberries" → "strawberry", "fish" stays "fish". */
+function singular(en) {
+  if (/fish$/.test(en)) return en;
+  if (/ies$/.test(en)) return en.slice(0, -3) + "y";
+  return en.replace(/s$/, "");
+}
+
+const LETTER_COLORS = ["#ff5a5a", "#3d8bff", "#2fb36a", "#ff9a2e", "#a05cff", "#ff5fae", "#14a3a3"];
+
 /** Pick a random item, avoiding the previous pick so rounds don't repeat. */
 function pickFresh(list, last) {
   if (list.length < 2) return list[0];
@@ -813,12 +993,13 @@ function ttsSegment(text, lang, done) {
  * language plays the recording instead of the computer voice.
  * onDone runs once when everything was said, or when it gets interrupted.
  */
-function say(parts, onDone) {
+function say(parts, onDone, onlyLang) {
   stopVoice();
   const token = sayToken;
   const queue = [];
   for (const lang of ["vi", "en"]) {
-    if ((lang === "vi" && mode === "en") || (lang === "en" && mode === "vi")) continue;
+    if (onlyLang && lang !== onlyLang) continue;   // e.g. Vietnamese letters are always read in Vietnamese
+    if (!onlyLang && ((lang === "vi" && mode === "en") || (lang === "en" && mode === "vi"))) continue;
     for (const p of parts) {
       if (!p[lang]) continue;
       queue.push({ text: p[lang], lang, url: p.key ? voiceURLs.get(voiceId(p.key, lang)) : null });
@@ -1189,7 +1370,13 @@ function nextRoundAfterPraise(screen, startRound, extraVi, extraEn) {
    ========================================================= */
 const AVATARS = ["🐼", "🐰", "🦊", "🐯", "🐨", "🦄", "🐵", "🐧", "🐻", "🐥"];
 let profiles = store.get("profiles", []);
-profiles.forEach(p => { p.stats.vehicles = p.stats.vehicles || []; });   // profiles made before Vehicles existed
+// Profiles made before some games existed get empty progress for them.
+profiles.forEach(p => {
+  p.stats.vehicles = p.stats.vehicles || [];
+  p.stats.letters = p.stats.letters || [];
+  p.stats.numbers = p.stats.numbers || [];
+  p.stats.traced = p.stats.traced || [];
+});
 let profile = profiles.find(p => p.id === store.get("currentProfile", "")) || null;
 let manageMode = false;
 let formEditing = null;
@@ -1208,7 +1395,7 @@ function createProfile(name, avatar) {
   const p = {
     id: "p" + Date.now().toString(36),
     name, avatar, stars: 0, countStreak: 0,
-    stats: { animals: [], vehicles: [], count: 0, colors: 0, pictures: [] },
+    stats: { animals: [], vehicles: [], letters: [], numbers: [], traced: [], count: 0, colors: 0, pictures: [] },
   };
   // The very first child inherits progress made before profiles existed.
   if (!profiles.length) {
@@ -1264,7 +1451,8 @@ function showProfiles() {
     c.querySelector(".nm").textContent = p.name;
     c.querySelector(".sr").textContent = `⭐ ${p.stars}`;
     c.querySelector(".st").textContent =
-      `🐶 ${s.animals.length}/${ANIMALS.length} · 🚗 ${s.vehicles.length}/${VEHICLES.length} · 🍎 ${s.count} · 🎈 ${s.colors} · 🎨 ${s.pictures.length}/${PICTURES.length}`;
+      `🐶 ${s.animals.length}/${ANIMALS.length} · 🚗 ${s.vehicles.length}/${VEHICLES.length} · ` +
+      `🔤 ${s.letters.length}/${ABC_VI.length + ABC_EN.length} · 🔢 ${s.numbers.length}/11 · ✍️ ${s.traced.length}/${TRACE_ITEMS.length} · 🍎 ${s.count} · 🎈 ${s.colors} · 🎨 ${s.pictures.length}/${PICTURES.length}`;
     c.addEventListener("click", () => {
       sfx.tap();
       if (manageMode) openForm(p); else selectProfile(p);
@@ -1347,6 +1535,8 @@ const TITLES = {
   draw:    ["Vẽ tranh", "Drawing"],
   coloring:["Tô màu", "Coloring"],
   vehicles:["Xe cộ", "Vehicles"],
+  abc:     ["Chữ & Số", "ABC & 123"],
+  trace:   ["Tập tô", "Tracing"],
 };
 let current = "home";
 
@@ -1367,6 +1557,9 @@ function go(screen) {
   if (screen !== "voices") releaseMic();
   if (screen === "animals") startAnimals();
   if (screen === "vehicles") startVehicles();
+  if (screen === "abc") startAbc();
+  if (screen === "trace") startTrace();
+  if (screen !== "abc") $("spot").classList.add("hide");
   if (screen === "count") newCountRound();
   if (screen === "colors") newColorRound();
   if (screen === "draw") startDraw();
@@ -2327,6 +2520,543 @@ function openPicture(pic) {
 }
 
 window.addEventListener("resize", () => { if (current === "coloring") layoutStage(); });
+window.addEventListener("resize", () => { if (current === "trace" && traceItem) layoutTrace(); });
+
+/* =========================================================
+   LETTERS & NUMBERS — tap a card to see it big and hear it
+   ========================================================= */
+const ABC_TABS = [
+  { id: "vi",  e: "🇻🇳", vi: "Chữ cái tiếng Việt", en: "Vietnamese letters", items: ABC_VI },
+  { id: "en",  e: "🔤", vi: "ABC tiếng Anh", en: "English ABC", items: ABC_EN },
+  { id: "num", e: "🔢", vi: "Số 0–10", en: "Numbers 0–10", items: NUM_VI.map((_, n) => ({ id: n, n })) },
+];
+let abcTab = ABC_TABS[0];
+let spotIndex = 0;
+
+function startAbc() {
+  const tabs = $("abcTabs");
+  tabs.innerHTML = "";
+  ABC_TABS.forEach(tab => {
+    const t = document.createElement("button");
+    t.className = "tab" + (tab === abcTab ? " on" : "");
+    t.innerHTML = `<span class="ico"></span><span class="txt"></span>`;
+    t.querySelector(".ico").textContent = tab.e;
+    t.querySelector(".txt").textContent = mode === "en" ? tab.en : tab.vi;
+    t.addEventListener("click", () => { sfx.tap(); abcTab = tab; startAbc(); speak(tab.vi, tab.en); });
+    tabs.appendChild(t);
+  });
+
+  const grid = $("abcGrid");
+  grid.innerHTML = "";
+  grid.scrollTop = 0;
+  const seen = abcTab.id === "num" ? (profile ? profile.stats.numbers : []) : (profile ? profile.stats.letters : []);
+  abcTab.items.forEach((it, i) => {
+    const b = document.createElement("button");
+    b.className = "abc-card" + (seen.includes(it.id) ? " seen" : "");
+    b.style.color = LETTER_COLORS[i % LETTER_COLORS.length];
+    if (abcTab.id === "num") {
+      b.textContent = it.n;
+      const sub = document.createElement("span");
+      sub.className = "sub";
+      sub.textContent = mode === "en" ? NUM_EN[it.n] : NUM_VI[it.n];
+      b.appendChild(sub);
+    } else {
+      b.textContent = it.L + it.lower;
+      const pic = document.createElement("span");
+      pic.className = "pic";
+      pic.textContent = it.e;
+      b.appendChild(pic);
+    }
+    b.addEventListener("click", () => { sfx.tap(); openSpot(i); });
+    grid.appendChild(b);
+  });
+}
+
+/** Show one letter or number big, and read it. */
+function openSpot(i) {
+  const items = abcTab.items;
+  spotIndex = (i + items.length) % items.length;
+  const it = items[spotIndex];
+  const color = LETTER_COLORS[spotIndex % LETTER_COLORS.length];
+  const main = $("spotMain"), word = $("spotWord"), objs = $("spotObjs");
+  main.innerHTML = ""; word.innerHTML = ""; objs.innerHTML = "";
+
+  const big = document.createElement("div");
+  big.className = "spot-letter";
+  big.style.color = color;
+  main.appendChild(big);
+
+  if (abcTab.id === "num") {
+    const n = it.n;
+    big.textContent = n;
+    const thing = pickFresh(THINGS, lastThing);
+    lastThing = thing;
+    // Number word, e.g. "ba" / "three"
+    word.textContent = mode === "en" ? capFirst(NUM_EN[n]) : capFirst(NUM_VI[n]);
+    if (mode === "both") { const sm = document.createElement("small"); sm.textContent = capFirst(NUM_EN[n]); word.appendChild(sm); }
+    if (n === 0) {
+      const empty = document.createElement("span");
+      empty.className = "empty";
+      empty.textContent = mode === "en" ? `No ${thing.en}` : `Không có ${thing.vi} nào`;
+      objs.appendChild(empty);
+    }
+    for (let k = 0; k < n; k++) {
+      const o = document.createElement("span");
+      o.textContent = thing.e;
+      o.style.animationDelay = (k * 0.08) + "s";
+      objs.appendChild(o);
+    }
+    updateProgress(p => { if (!p.stats.numbers.includes(n)) p.stats.numbers.push(n); });
+    spotSpeech = () => say([
+      { vi: capFirst(NUM_VI[n]), en: capFirst(NUM_EN[n]), key: `num.${n}` },
+      n === 0
+        ? { vi: `Không có ${thing.vi} nào.`, en: `No ${thing.en}.` }
+        : { vi: `${capFirst(NUM_VI[n])} ${thing.vi}.`, en: `${capFirst(NUM_EN[n])} ${n === 1 ? singular(thing.en) : thing.en}.` },
+    ]);
+  } else {
+    big.textContent = it.L + it.lower;
+    const pic = document.createElement("div");
+    pic.className = "spot-pic";
+    pic.textContent = it.e;
+    main.appendChild(pic);
+    // The word with the letter highlighted
+    const at = letterIndex(it);
+    const text = capFirst(it.w);
+    word.append(text.slice(0, Math.max(at, 0)));
+    if (at >= 0) {
+      const hl = document.createElement("span");
+      hl.className = "hl";
+      hl.textContent = text.charAt(at);
+      word.append(hl, text.slice(at + 1));
+    } else word.append(text.slice(0));
+    updateProgress(p => { if (!p.stats.letters.includes(it.id)) p.stats.letters.push(it.id); });
+    spotSpeech = () => say([{ vi: it.lang === "vi" ? letterSentence(it) : "", en: it.lang === "en" ? letterSentence(it) : "", key: `letter.${it.id}` }], undefined, it.lang);
+  }
+
+  $("spot").classList.remove("hide");
+  spotSay();
+  // Mark the card as seen in the grid behind
+  const card = $("abcGrid").children[spotIndex];
+  if (card) card.classList.add("seen");
+}
+
+let spotSpeech = () => {};
+function spotSay() {
+  const btn = $("spotSay");
+  spotSpeech();
+  btn.classList.add("talking");
+  // Stop pulsing after a while even if speech events don't fire
+  setTimeout(() => btn.classList.remove("talking"), 2500);
+}
+function closeSpot() { $("spot").classList.add("hide"); stopVoice(); }
+
+$("spotClose").addEventListener("click", () => { sfx.tap(); closeSpot(); });
+$("spot").addEventListener("click", e => { if (e.target === $("spot")) closeSpot(); });
+$("spotPrev").addEventListener("click", () => { sfx.tap(); openSpot(spotIndex - 1); });
+$("spotNext").addEventListener("click", () => { sfx.tap(); openSpot(spotIndex + 1); });
+$("spotSay").addEventListener("click", () => { animate($("spotSay"), "bounce"); spotSay(); });
+$("spotMain").addEventListener("click", () => { animate($("spotMain"), "bounce"); spotSay(); });
+
+/* =========================================================
+   TRACING — trace dashed letters, numbers, strokes and pictures.
+   Every item is a list of single strokes (SVG path data) in a
+   100 × 110 box, drawn in order. Green numbered dots mark where
+   each stroke starts.
+   ========================================================= */
+const fx = n => +n.toFixed(1);
+const circleD = (cx, cy, r) => `M${cx} ${cy - r} A${r} ${r} 0 1 0 ${cx} ${cy + r} A${r} ${r} 0 1 0 ${cx} ${cy - r}`;
+const ellipseD = (cx, cy, rx, ry) => `M${cx} ${cy - ry} A${rx} ${ry} 0 1 0 ${cx} ${cy + ry} A${rx} ${ry} 0 1 0 ${cx} ${cy - ry}`;
+const lineD = pts => "M" + pts.map(([x, y]) => `${fx(x)} ${fx(y)}`).join(" L");
+function polyD(n, cx, cy, r, rot = -90) {
+  const pts = [];
+  for (let k = 0; k < n; k++) { const a = (rot + k * 360 / n) * Math.PI / 180; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return lineD(pts) + " Z";
+}
+function starD(n, cx, cy, r1, r2) {
+  const pts = [];
+  for (let k = 0; k < n * 2; k++) { const a = (-90 + k * 180 / n) * Math.PI / 180, r = k % 2 ? r2 : r1; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return lineD(pts) + " Z";
+}
+function spiralD(cx, cy, r0, r1, turns) {
+  const pts = [], max = turns * Math.PI * 2;
+  for (let t = 0; t <= max; t += 0.12) { const r = r0 + (r1 - r0) * t / max; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+  return lineD(pts);
+}
+function loopsD() {   // three loops in a row (prolate cycloid)
+  const pts = [];
+  for (let t = 0; t <= Math.PI * 6; t += 0.12) pts.push([12 + 4.2 * t - 13 * Math.sin(t), 62 + 13 * Math.cos(t)]);
+  return lineD(pts);
+}
+function raysD(cx, cy, r1, r2, n) {
+  const out = [];
+  for (let k = 0; k < n; k++) { const a = k * Math.PI * 2 / n; out.push(lineD([[cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)], [cx + r2 * Math.cos(a), cy + r2 * Math.sin(a)]])); }
+  return out;
+}
+
+// Uppercase letters, cap height from y=28 to y=100.
+const LETTER_STROKES = {
+  A: ["M50 28 L18 100", "M50 28 L82 100", "M30 74 L70 74"],
+  B: ["M25 28 L25 100", "M25 28 L55 28 Q75 28 75 46 Q75 64 55 64 L25 64", "M25 64 L58 64 Q80 64 80 82 Q80 100 58 100 L25 100"],
+  C: ["M77 40 A30 36 0 1 0 77 88"],
+  D: ["M25 28 L25 100", "M25 28 L45 28 Q78 28 78 64 Q78 100 45 100 L25 100"],
+  E: ["M75 28 L25 28 L25 100 L75 100", "M25 64 L65 64"],
+  F: ["M75 28 L25 28 L25 100", "M25 64 L65 64"],
+  G: ["M77 40 A30 36 0 1 0 80 66 L58 66"],
+  H: ["M25 28 L25 100", "M75 28 L75 100", "M25 64 L75 64"],
+  I: ["M50 28 L50 100", "M35 28 L65 28", "M35 100 L65 100"],
+  J: ["M65 28 L65 80 Q65 100 45 100 Q28 100 25 84"],
+  K: ["M28 28 L28 100", "M75 28 L28 70", "M42 58 L77 100"],
+  L: ["M28 28 L28 100 L75 100"],
+  M: ["M20 100 L20 28 L50 72 L80 28 L80 100"],
+  N: ["M25 100 L25 28 L75 100 L75 28"],
+  O: [ellipseD(50, 64, 28, 36)],
+  P: ["M25 100 L25 28 L55 28 Q78 28 78 47 Q78 66 55 66 L25 66"],
+  Q: [ellipseD(50, 64, 28, 36), "M58 82 L82 104"],
+  R: ["M25 100 L25 28 L55 28 Q78 28 78 47 Q78 66 55 66 L25 66", "M50 66 L78 100"],
+  S: ["M75 38 Q68 28 50 28 Q26 28 26 46 Q26 62 50 64 Q76 66 76 83 Q76 100 50 100 Q30 100 24 88"],
+  T: ["M20 28 L80 28", "M50 28 L50 100"],
+  U: ["M25 28 L25 75 Q25 100 50 100 Q75 100 75 75 L75 28"],
+  V: ["M20 28 L50 100 L80 28"],
+  W: ["M12 28 L30 100 L50 50 L70 100 L88 28"],
+  X: ["M22 28 L78 100", "M78 28 L22 100"],
+  Y: ["M22 28 L50 64 L78 28", "M50 64 L50 100"],
+  Z: ["M22 28 L78 28 L22 100 L78 100"],
+};
+const HAT = "M38 20 L50 8 L62 20", BREVE = "M38 8 Q50 24 62 8";
+Object.assign(LETTER_STROKES, {
+  "Ă": [...LETTER_STROKES.A, BREVE],
+  "Â": [...LETTER_STROKES.A, HAT],
+  "Đ": [...LETTER_STROKES.D, "M12 64 L40 64"],
+  "Ê": [...LETTER_STROKES.E, HAT],
+  "Ô": [...LETTER_STROKES.O, HAT],
+  "Ơ": [...LETTER_STROKES.O, "M70 38 Q82 34 80 22"],
+  "Ư": [...LETTER_STROKES.U, "M75 32 Q88 30 86 18"],
+});
+const DIGIT_STROKES = [
+  [ellipseD(50, 64, 24, 36)],
+  ["M38 40 L54 28 L54 100"],
+  ["M28 44 Q30 28 50 28 Q72 28 72 48 Q72 62 28 100 L74 100"],
+  ["M28 36 Q36 28 50 28 Q72 28 72 46 Q72 63 48 64 Q74 65 74 84 Q74 100 50 100 Q34 100 26 90"],
+  ["M64 100 L64 28 L22 78 L80 78"],
+  ["M72 28 L34 28 L30 60 Q38 56 50 56 Q74 56 74 78 Q74 100 50 100 Q34 100 26 92"],
+  ["M70 34 Q62 28 52 28 Q26 28 26 66 Q26 100 51 100 Q74 100 74 79 Q74 58 51 58 Q30 58 27 74"],
+  ["M26 28 L76 28 L42 100"],
+  ["M50 64 Q28 62 28 46 Q28 28 50 28 Q72 28 72 46 Q72 62 50 64 Q24 66 24 83 Q24 100 50 100 Q76 100 76 83 Q76 66 50 64"],
+  ["M73 54 Q70 70 50 70 Q27 70 27 49 Q27 28 50 28 Q74 28 74 56 Q74 100 48 100 Q36 100 30 94"],
+  ["M18 40 L32 28 L32 100", ellipseD(66, 64, 20, 36)],
+];
+
+const TRACE_LINES = [
+  ["vline", "Nét thẳng đứng", "Vertical line", ["M50 20 L50 100"]],
+  ["hline", "Nét ngang", "Horizontal line", ["M12 60 L88 60"]],
+  ["slash", "Nét xiên phải", "Slanted line", ["M20 20 L80 100"]],
+  ["bslash", "Nét xiên trái", "Slanted line", ["M80 20 L20 100"]],
+  ["curvel", "Nét cong trái", "Curve", ["M68 26 A34 38 0 0 0 68 98"]],
+  ["curver", "Nét cong phải", "Curve", ["M32 26 A34 38 0 0 1 32 98"]],
+  ["zigzag", "Nét răng cưa", "Zigzag", ["M10 72 L25 44 L40 72 L55 44 L70 72 L85 44"]],
+  ["wave", "Nét gợn sóng", "Wavy line", ["M10 60 Q22 35 35 60 T60 60 T85 60"]],
+  ["stairs", "Cầu thang", "Stairs", ["M15 95 L15 75 L35 75 L35 55 L55 55 L55 35 L75 35 L75 15"]],
+  ["hills", "Ngọn đồi", "Hills", ["M10 82 Q22 40 34 82 Q46 40 58 82 Q70 40 82 82"]],
+  ["spiral", "Xoắn ốc", "Spiral", [spiralD(50, 60, 2, 38, 3)]],
+  ["loops", "Nét khuyết", "Loops", [loopsD()]],
+];
+const TRACE_SHAPES = [
+  ["circle", "Hình tròn", "Circle", [circleD(50, 56, 34)]],
+  ["square", "Hình vuông", "Square", ["M20 25 L80 25 L80 85 L20 85 Z"]],
+  ["triangle", "Hình tam giác", "Triangle", ["M50 18 L88 92 L12 92 Z"]],
+  ["rectangle", "Hình chữ nhật", "Rectangle", ["M10 35 L90 35 L90 85 L10 85 Z"]],
+  ["diamond", "Hình thoi", "Diamond", ["M50 14 L82 58 L50 102 L18 58 Z"]],
+  ["oval", "Hình bầu dục", "Oval", [ellipseD(50, 57, 28, 42)]],
+  ["star", "Ngôi sao", "Star", [starD(5, 50, 60, 44, 18)]],
+  ["heart", "Trái tim", "Heart", ["M50 98 C20 76 8 58 8 40 C8 24 20 14 33 14 C42 14 48 20 50 28 C52 20 58 14 67 14 C80 14 92 24 92 40 C92 58 80 76 50 98 Z"]],
+  ["hexagon", "Hình lục giác", "Hexagon", [polyD(6, 50, 58, 40)]],
+  ["pentagon", "Hình ngũ giác", "Pentagon", [polyD(5, 50, 60, 40)]],
+  ["moon", "Mặt trăng", "Moon", ["M64 20 A40 40 0 1 0 64 100 A30 40 0 0 1 64 20"]],
+  ["arrow", "Mũi tên", "Arrow", ["M12 60 L80 60", "M58 38 L82 60 L58 82"]],
+  ["plus", "Dấu cộng", "Plus sign", ["M50 20 L50 100", "M10 60 L90 60"]],
+  ["house", "Ngôi nhà", "House", ["M18 55 L50 22 L82 55", "M25 50 L25 100 L75 100 L75 50", "M42 100 L42 75 L58 75 L58 100"]],
+  ["pine", "Cây thông", "Pine tree", ["M50 12 L25 45 L38 45 L18 75 L82 75 L62 45 L75 45 Z", "M44 75 L44 100 L56 100 L56 75"]],
+  ["apple", "Quả táo", "Apple", ["M50 32 C40 22 15 24 15 52 C15 80 35 100 50 92 C65 100 85 80 85 52 C85 24 60 22 50 32 Z", "M50 32 Q50 20 58 12", "M54 22 Q66 10 74 20 Q64 30 54 22 Z"]],
+  ["fish", "Con cá", "Fish", ["M22 60 Q50 28 76 56 L92 42 L92 78 L76 64 Q50 92 22 60 Z"]],
+  ["sun", "Mặt trời", "Sun", [circleD(50, 60, 20), ...raysD(50, 60, 27, 42, 8)]],
+  ["flower", "Bông hoa", "Flower", [circleD(50, 46, 8),
+    ...[0, 60, 120, 180, 240, 300].map(a => circleD(fx(50 + 19 * Math.cos(a * Math.PI / 180)), fx(46 + 19 * Math.sin(a * Math.PI / 180)), 10)),
+    "M50 75 L50 104"]],
+  ["cloud", "Đám mây", "Cloud", ["M25 80 A14 14 0 0 1 25 52 A18 18 0 0 1 55 40 A16 16 0 0 1 82 56 A12 12 0 0 1 80 80 Z"]],
+  ["umbrella", "Cái ô", "Umbrella", ["M10 62 Q50 0 90 62 Q80 54 70 62 Q60 54 50 62 Q40 54 30 62 Q20 54 10 62 Z", "M50 62 L50 92 Q50 102 40 102 Q32 102 32 94"]],
+  ["balloon", "Bóng bay", "Balloon", [ellipseD(50, 47, 26, 32), "M50 79 Q40 88 52 96 Q62 102 50 108"]],
+  ["icecream", "Cây kem", "Ice cream", ["M30 50 A20 20 0 0 1 70 50", "M30 50 L50 102 L70 50 Z"]],
+  ["cup", "Cái cốc", "Cup", ["M22 30 L78 30", "M22 30 L30 98 L70 98 L78 30", "M76 44 Q95 44 95 60 Q95 76 72 76"]],
+  ["car", "Ô tô", "Car", ["M10 80 L10 62 L24 60 L34 42 L66 42 L76 60 L90 62 L90 80 Z", circleD(28, 82, 9), circleD(72, 82, 9)]],
+  ["boat", "Thuyền buồm", "Sailboat", ["M12 70 L88 70 L74 92 L26 92 Z", "M50 70 L50 15", "M50 18 L80 60 L50 60"]],
+  ["kite", "Con diều", "Kite", ["M50 12 L78 45 L50 92 L22 45 Z", "M22 45 L78 45", "M50 12 L50 92"]],
+  ["leaf", "Chiếc lá", "Leaf", ["M18 92 Q15 30 80 18 Q88 80 18 92 Z", "M18 92 L62 46"]],
+  ["mushroom", "Cây nấm", "Mushroom", ["M12 58 Q14 18 50 16 Q86 18 88 58 Z", "M38 58 L36 98 L64 98 L62 58"]],
+  ["catface", "Mặt mèo", "Cat face", [circleD(50, 64, 30), "M28 46 L26 18 L44 36", "M72 46 L74 18 L56 36"]],
+  ["rainbow", "Cầu vồng", "Rainbow", ["M12 92 A38 38 0 0 1 88 92", "M24 92 A26 26 0 0 1 76 92", "M36 92 A14 14 0 0 1 64 92"]],
+  ["egg", "Quả trứng", "Egg", ["M50 16 C74 16 84 58 84 74 C84 94 68 104 50 104 C32 104 16 94 16 74 C16 58 26 16 50 16 Z"]],
+  ["candy", "Viên kẹo", "Candy", [circleD(50, 60, 16), "M34 60 L14 46 L14 74 Z", "M66 60 L86 46 L86 74 Z"]],
+  ["snail", "Ốc sên", "Snail", [spiralD(56, 60, 2, 26, 2.5), "M12 90 L88 90"]],
+  ["glasses", "Kính mắt", "Glasses", [circleD(30, 62, 16), circleD(70, 62, 16), "M46 60 Q50 54 54 60"]],
+  ["bell", "Cái chuông", "Bell", ["M20 84 Q30 76 30 50 Q30 22 50 22 Q70 22 70 50 Q70 76 80 84 Z", "M44 92 A6 6 0 0 0 56 92"]],
+  ["caterpillar", "Con sâu", "Caterpillar", [circleD(20, 74, 9), circleD(38, 70, 9), circleD(56, 74, 9), circleD(76, 62, 12), "M72 50 L68 38", "M82 51 L88 39"]],
+  ["pear", "Quả lê", "Pear", ["M50 18 C60 18 62 36 66 46 C82 60 82 98 50 98 C18 98 18 60 34 46 C38 36 40 18 50 18 Z", "M50 18 L54 8"]],
+];
+
+// Letters in Vietnamese alphabet order, plus F J W Z for the English alphabet.
+const TRACE_LETTER_ORDER = ["A", "Ă", "Â", "B", "C", "D", "Đ", "E", "Ê", "F", "G", "H", "I", "J", "K", "L", "M", "N",
+  "O", "Ô", "Ơ", "P", "Q", "R", "S", "T", "U", "Ư", "V", "W", "X", "Y", "Z"];
+const EXTRA_LETTER_NAMES = { F: "Ép", J: "Gi", W: "Vê kép", Z: "Dét" };
+const TRACE_GROUPS = [
+  { id: "letters", e: "🔠", vi: "Chữ cái", en: "Letters", items: TRACE_LETTER_ORDER.map(L => {
+    const name = (ABC_VI.find(x => x.L === L) || {}).name || EXTRA_LETTER_NAMES[L];
+    return { id: `L.${L}`, label: L, strokes: LETTER_STROKES[L], vi: `Tô chữ ${name}`, en: `Trace the letter ${L}` };
+  })},
+  { id: "numbers", e: "🔢", vi: "Số", en: "Numbers", items: DIGIT_STROKES.map((st, n) => (
+    { id: `N.${n}`, label: String(n), strokes: st, vi: `Tô số ${NUM_VI[n]}`, en: `Trace the number ${NUM_EN[n]}` })) },
+  { id: "lines", e: "〰️", vi: "Nét cơ bản", en: "Lines", items: TRACE_LINES.map(([id, vi, en, st]) => (
+    { id: `S.${id}`, name: [vi, en], strokes: st, vi: `Tô ${vi.toLowerCase()}`, en: `Trace the ${en.toLowerCase()}` })) },
+  { id: "shapes", e: "⭐", vi: "Hình vẽ", en: "Pictures", items: TRACE_SHAPES.map(([id, vi, en, st]) => (
+    { id: `S.${id}`, name: [vi, en], strokes: st, vi: `Tô ${vi.toLowerCase()}`, en: `Trace the ${en.toLowerCase()}` })) },
+];
+const TRACE_ITEMS = TRACE_GROUPS.flatMap(g => g.items);
+
+const TRACE_INK = 7;          // crayon width (box units)
+const TRACE_HIT = 6.5;        // a guide point counts as traced if ink is this close
+const TRACE_FAR = 11;         // ink farther than this from the guide is "outside"
+let traceGroup = TRACE_GROUPS[0];
+let traceIndex = 0;
+let traceItem = null;
+let traceColor = COLORS[0].hex;
+let traceInk = [];            // strokes drawn by the child, as [[{x, y}…]…] in box units
+let traceSamples = [];        // points along the dashed guide
+let traceDone = false;
+let traceHinted = false;
+
+/** Guide svg: a light track under a dashed line (start dots are added in openTrace). */
+function traceSvg(item) {
+  const holder = document.createElement("div");
+  const paths = item.strokes.map(d => `<path class="trk" d="${d}"/>`).join("") + item.strokes.map(d => `<path class="dash" d="${d}"/>`).join("");
+  holder.innerHTML = `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg">${paths}</svg>`;
+  return holder.firstElementChild;
+}
+
+function startTrace() {
+  $("traceView").classList.add("hide");
+  $("traceGrid").classList.remove("hide");
+  $("traceTabs").classList.remove("hide");
+  traceItem = null;
+  const tabs = $("traceTabs");
+  tabs.innerHTML = "";
+  TRACE_GROUPS.forEach(g => {
+    const t = document.createElement("button");
+    t.className = "tab" + (g === traceGroup ? " on" : "");
+    t.innerHTML = `<span class="ico"></span><span class="txt"></span>`;
+    t.querySelector(".ico").textContent = g.e;
+    t.querySelector(".txt").textContent = `${mode === "en" ? g.en : g.vi} (${g.items.length})`;
+    t.addEventListener("click", () => { sfx.tap(); traceGroup = g; startTrace(); speak(g.vi, g.en); });
+    tabs.appendChild(t);
+  });
+  const grid = $("traceGrid");
+  grid.innerHTML = "";
+  grid.scrollTop = 0;
+  const done = profile ? profile.stats.traced : [];
+  traceGroup.items.forEach((it, i) => {
+    const b = document.createElement("button");
+    b.className = "trace-card" + (done.includes(it.id) ? " done" : "");
+    b.setAttribute("aria-label", it.en);
+    b.appendChild(traceSvg(it));
+    if (it.name) {
+      const nm = document.createElement("span");
+      nm.className = "nm";
+      nm.textContent = mode === "en" ? it.name[1] : it.name[0];
+      b.appendChild(nm);
+    }
+    b.addEventListener("click", () => { sfx.tap(); openTrace(i); });
+    grid.appendChild(b);
+  });
+}
+
+function buildTraceColors() {
+  const box = $("traceColors");
+  if (box.children.length) return;
+  COLORS.forEach((c, i) => {
+    const s = document.createElement("button");
+    s.className = "swatch" + (i === 0 ? " on" : "");
+    s.style.background = c.hex;
+    s.addEventListener("click", () => {
+      traceColor = c.hex;
+      box.querySelectorAll(".swatch").forEach(x => x.classList.toggle("on", x === s));
+      speak(`Màu ${c.vi}`, capFirst(c.en), undefined, `color.${c.en}`);
+      redrawTraceInk();
+    });
+    box.appendChild(s);
+  });
+}
+
+function openTrace(i) {
+  const items = traceGroup.items;
+  traceIndex = (i + items.length) % items.length;
+  traceItem = items[traceIndex];
+  traceInk = [];
+  traceDone = false;
+  traceHinted = false;
+  buildTraceColors();
+  $("traceGrid").classList.add("hide");
+  $("traceTabs").classList.add("hide");
+  $("traceView").classList.remove("hide");
+
+  const stage = $("traceStage");
+  stage.innerHTML = "";
+  const board = document.createElement("div");
+  board.className = "trace-board";
+  const svg = traceSvg(traceItem);
+  const canvas = document.createElement("canvas");
+  board.append(svg, canvas);
+  stage.appendChild(board);
+
+  // Sample points along the guide, and a numbered dot where each stroke starts
+  traceSamples = [];
+  [...svg.querySelectorAll(".dash")].forEach((path, k) => {
+    const len = path.getTotalLength();
+    for (let d = 0; d <= len; d += 1.5) { const pt = path.getPointAtLength(d); traceSamples.push({ x: pt.x, y: pt.y }); }
+    const start = path.getPointAtLength(0);
+    const ns = "http://www.w3.org/2000/svg";
+    const dot = document.createElementNS(ns, "circle");
+    dot.setAttribute("cx", start.x); dot.setAttribute("cy", start.y); dot.setAttribute("r", 3.6);
+    dot.setAttribute("fill", "#2fb36a");
+    const num = document.createElementNS(ns, "text");
+    num.setAttribute("x", start.x); num.setAttribute("y", start.y + 1.6);
+    num.setAttribute("text-anchor", "middle"); num.setAttribute("font-size", "4.6");
+    num.setAttribute("font-weight", "800"); num.setAttribute("fill", "#fff");
+    num.setAttribute("font-family", "Baloo 2, sans-serif");
+    num.textContent = k + 1;
+    svg.append(dot, num);
+  });
+
+  layoutTrace();
+  setTraceProgress(0);
+  bindTraceCanvas(canvas);
+  traceSpeak();
+}
+
+function traceSpeak() { if (traceItem) speak(traceItem.vi, traceItem.en); }
+
+/** Fit the board (100 × 110) into the stage and redraw the ink. */
+function layoutTrace() {
+  const stage = $("traceStage"), board = stage.querySelector(".trace-board");
+  if (!board) return;
+  const w = Math.max(50, Math.min(stage.clientWidth - 8, (stage.clientHeight - 8) * 100 / 110));
+  board.style.width = w + "px";
+  board.style.height = (w * 1.1) + "px";
+  const canvas = board.querySelector("canvas");
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(Math.min(w * dpr, 1000));
+  canvas.height = Math.round(canvas.width * 1.1);
+  redrawTraceInk();
+}
+
+function redrawTraceInk() {
+  const canvas = $("traceStage").querySelector("canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d"), k = canvas.width / 100;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.lineWidth = TRACE_INK;
+  ctx.globalAlpha = 0.85;
+  traceInk.forEach(st => {
+    ctx.strokeStyle = st.color;
+    ctx.beginPath();
+    st.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    if (st.pts.length === 1) ctx.lineTo(st.pts[0].x + 0.01, st.pts[0].y);
+    ctx.stroke();
+  });
+}
+
+function bindTraceCanvas(canvas) {
+  let cur = null;
+  const pt = e => {
+    const r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * 100 / r.width, y: (e.clientY - r.top) * 110 / r.height };
+  };
+  canvas.addEventListener("pointerdown", e => {
+    if (traceDone) return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    cur = { color: traceColor, pts: [pt(e)] };
+    traceInk.push(cur);
+    redrawTraceInk();
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!cur) return;
+    const p = pt(e), last = cur.pts[cur.pts.length - 1];
+    if (Math.hypot(p.x - last.x, p.y - last.y) < 0.8) return;
+    cur.pts.push(p);
+    const ctx = canvas.getContext("2d"), k = canvas.width / 100;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.lineCap = "round"; ctx.lineWidth = TRACE_INK; ctx.globalAlpha = 0.85; ctx.strokeStyle = cur.color;
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  });
+  const end = () => { if (!cur) return; cur = null; checkTrace(); };
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+}
+
+/** Distance from point p to segment a–b. */
+function segDist(p, a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+  let t = l2 ? ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+
+/** How much of the guide is covered, and how much ink went outside it. */
+function traceScore() {
+  const segs = [];
+  traceInk.forEach(st => {
+    if (st.pts.length === 1) segs.push([st.pts[0], st.pts[0]]);
+    for (let i = 1; i < st.pts.length; i++) segs.push([st.pts[i - 1], st.pts[i]]);
+  });
+  let covered = 0;
+  for (const s of traceSamples) {
+    for (const [a, b] of segs) { if (segDist(s, a, b) <= TRACE_HIT) { covered++; break; } }
+  }
+  let inkPts = 0, outside = 0;
+  traceInk.forEach(st => st.pts.forEach(p => {
+    inkPts++;
+    if (!traceSamples.some(s => Math.abs(s.x - p.x) <= TRACE_FAR && Math.hypot(s.x - p.x, s.y - p.y) <= TRACE_FAR)) outside++;
+  }));
+  return { coverage: traceSamples.length ? covered / traceSamples.length : 0, outside: inkPts ? outside / inkPts : 0 };
+}
+
+function setTraceProgress(v) { $("traceBar").style.width = Math.round(Math.min(1, v) * 100) + "%"; }
+
+function checkTrace() {
+  const { coverage, outside } = traceScore();
+  setTraceProgress(coverage);
+  if (coverage >= 0.85 && outside <= 0.3) {
+    traceDone = true;
+    const board = $("traceStage").querySelector(".trace-board");
+    board.querySelector("svg").classList.add("done");
+    const win = document.createElement("div");
+    win.className = "win"; win.textContent = "🌟";
+    board.appendChild(win);
+    const id = traceItem.id;
+    updateProgress(p => { if (!p.stats.traced.includes(id)) p.stats.traced.push(id); });
+    praise("Bé tô đẹp quá!", "Beautiful tracing!");
+  } else if (coverage >= 0.85 && !traceHinted) {
+    traceHinted = true;
+    speak("Tô theo nét đứt nhé!", "Follow the dashed line!");
+  }
+}
+
+$("traceList").addEventListener("click", () => { sfx.tap(); startTrace(); });
+$("tracePrev").addEventListener("click", () => { sfx.tap(); openTrace(traceIndex - 1); });
+$("traceNext").addEventListener("click", () => { sfx.tap(); openTrace(traceIndex + 1); });
+$("traceClear").addEventListener("click", () => { sfx.pop(); openTrace(traceIndex); });
+$("traceSay").addEventListener("click", () => { animate($("traceSay"), "bounce"); traceSpeak(); });
 
 /* =========================================================
    PARENT VOICE — record your own voice for phrases the app says.
@@ -2360,8 +3090,13 @@ function voiceCatalog() {
     { id: "vehicles", e: "🚗", vi: "Xe cộ", en: "Vehicles", items: VEHICLES.map(v => ({
       key: `vehicle.${v.id}`, e: v.e, vi: v.vi, en: v.en,
     }))},
+    { id: "abc", e: "🔤", vi: "Chữ cái", en: "Letters", items: [
+      // Each alphabet is recorded only in its own language.
+      ...ABC_VI.map(it => ({ key: `letter.${it.id}`, e: it.L, vi: letterSentence(it), en: "" })),
+      ...ABC_EN.map(it => ({ key: `letter.${it.id}`, e: it.L, vi: "", en: letterSentence(it) })),
+    ]},
     { id: "count", e: "🍎", vi: "Đếm số", en: "Counting", items: [
-      ...NUM_VI.slice(1).map((vi, i) => ({ key: `num.${i + 1}`, num: i + 1, vi: capFirst(vi), en: capFirst(NUM_EN[i + 1]) })),
+      ...NUM_VI.map((vi, i) => ({ key: `num.${i}`, num: String(i), vi: capFirst(vi), en: capFirst(NUM_EN[i]) })),
       ...THINGS.map(t => ({ key: `q.count.${t.en}`, e: t.e, vi: `Có bao nhiêu ${t.vi}?`, en: `How many ${t.en}?` })),
     ]},
     { id: "colors", e: "🎨", vi: "Màu sắc", en: "Colors", items: [
@@ -2379,12 +3114,13 @@ function showRecorder() {
   const tabs = $("recTabs");
   tabs.innerHTML = "";
   catalog.forEach(g => {
-    const done = g.items.filter(it => voiceURLs.has(voiceId(it.key, recLang))).length;
+    const items = g.items.filter(it => it[recLang]);   // skip phrases that don't exist in this language
+    const done = items.filter(it => voiceURLs.has(voiceId(it.key, recLang))).length;
     const t = document.createElement("button");
     t.className = "tab" + (g === group ? " on" : "");
     t.innerHTML = `<span class="ico"></span><span class="txt"></span>`;
     t.querySelector(".ico").textContent = g.e;
-    t.querySelector(".txt").textContent = `${g.vi} ${done}/${g.items.length}`;
+    t.querySelector(".txt").textContent = `${g.vi} ${done}/${items.length}`;
     t.addEventListener("click", () => { sfx.tap(); recGroup = g.id; stopRecording(true); showRecorder(); $("recList").scrollTop = 0; });
     tabs.appendChild(t);
   });
@@ -2393,7 +3129,7 @@ function showRecorder() {
   const list = $("recList");
   const scroll = list.scrollTop;
   list.innerHTML = "";
-  group.items.forEach(item => list.appendChild(recRow(item)));
+  group.items.filter(it => it[recLang]).forEach(item => list.appendChild(recRow(item)));
   list.scrollTop = scroll;
 }
 
