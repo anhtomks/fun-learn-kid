@@ -1,11 +1,14 @@
 /* 💛 Góc bố mẹ — Parents' corner (opened from the profiles screen, behind the parent gate)
-   - Support links: Buy Me a Coffee (a plain link: no widget/script, nothing tracked)
-     and an optional VietQR image at assets/vietqr.png (hidden if the file isn't there)
+   - Support: Buy Me a Coffee (a plain link: no widget/script, nothing tracked) and
+     QR codes in assets/ (bank VietQR + MoMo); each QR is hidden if its image is missing
    - Promise: free, no ads, no data collected
    - Credits for the sounds (required by their licenses) */
 (() => {
   const COFFEE_URL = "https://buymeacoffee.com/anhtomks";
-  const VIETQR_IMG = "assets/vietqr.png";
+  const QR_CODES = [
+    { img: "assets/vietqr.png", label: "🏦 Ngân hàng ACB", alt: "Mã VietQR ngân hàng ACB để ủng hộ" },
+    { img: "assets/momo-qr.jpg", label: "💗 Ví MoMo", alt: "Mã QR ví MoMo để ủng hộ" },
+  ];
   const CREDITS = [
     { what: "Chó, mèo, bò, cừu, gà con, ngựa, dê", src: "Baby animals sounds pack — OpenGameArt.org", license: "CC0",
       url: "https://opengameart.org/content/baby-animals-sounds-pack" },
@@ -26,9 +29,11 @@
       display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 12px 22px; border-radius: 18px;
       background: #ffdd00; color: #1b1b1b !important; text-decoration: none; font-size: 20px; font-weight: 800; box-shadow: var(--shadow);
     }
-    .pa-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; }
-    .pa-qr img { width: min(260px, 70vw); border-radius: 16px; background: #fff; }
-    .pa-qr span { font-size: 15px; color: var(--muted); font-weight: 600; }
+    .pa-qrs { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 18px; margin-top: 16px; }
+    .pa-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .pa-qr b { font-size: 17px; }
+    .pa-qr img { width: min(250px, 72vw); border-radius: 16px; background: #fff; box-shadow: 0 2px 10px rgba(59,47,74,.12); }
+    .pa-qr-note { text-align: center; font-size: 15px; color: var(--muted); font-weight: 600; margin-top: 8px; }
     .pa-promise li { list-style: none; margin-left: -20px; font-size: 17px; }
   `);
 
@@ -46,10 +51,8 @@
         <h2>💛 Ủng hộ để app tiếp tục phát triển</h2>
         <p>Nếu Bé Vui Học có ích cho gia đình, bố mẹ có thể mời nhóm làm app một ly cà phê. Mọi ủng hộ đều là tự nguyện.</p>
         <a class="pa-coffee" id="paCoffee" target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a>
-        <div class="pa-qr hide" id="paQr">
-          <img alt="Mã VietQR để ủng hộ qua ngân hàng">
-          <span>Quét bằng app ngân hàng hoặc ví điện tử</span>
-        </div>
+        <div class="pa-qrs" id="paQrs"></div>
+        <div class="pa-qr-note hide" id="paQrNote">Quét bằng app ngân hàng hoặc ví điện tử (MoMo, ZaloPay…)</div>
       </div>
       <div class="pa-card">
         <h2>🎵 Ghi công âm thanh</h2>
@@ -70,10 +73,19 @@
     list.appendChild(li);
   });
 
-  // Show the VietQR block only if the image exists
-  const qrImg = sec.querySelector("#paQr img");
-  qrImg.onload = () => sec.querySelector("#paQr").classList.remove("hide");
-  qrImg.src = VIETQR_IMG;
+  // Each QR code appears only once its image has loaded (a missing file just stays hidden)
+  QR_CODES.forEach(q => {
+    const box = document.createElement("div");
+    box.className = "pa-qr hide";
+    const title = document.createElement("b");
+    title.textContent = q.label;
+    const img = document.createElement("img");
+    img.alt = q.alt;
+    img.onload = () => { box.classList.remove("hide"); sec.querySelector("#paQrNote").classList.remove("hide"); };
+    img.src = q.img;
+    box.append(title, img);
+    sec.querySelector("#paQrs").appendChild(box);
+  });
 
   // Button next to 🎙️ and ⚙️ on the profiles screen; opens behind the parent gate
   const btn = document.createElement("button");
