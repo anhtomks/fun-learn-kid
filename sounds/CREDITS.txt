@@ -1,0 +1,23 @@
+Animal sound credits
+====================
+All clips were trimmed, joined and volume-normalized for this app.
+
+dog.mp3, cat.mp3, cow.mp3, sheep.mp3, chick.mp3, horse.mp3, goat.mp3
+  "Baby animals sounds pack" - OpenGameArt.org
+  https://opengameart.org/content/baby-animals-sounds-pack
+  License: CC0 (public domain)
+
+duck.mp3, pig.mp3
+  "Farm animals" (Mudchute Park and Farm) by Secretlondon - OpenGameArt.org / Wikimedia Commons
+  https://opengameart.org/content/farm-animals
+  License: CC-BY-SA 3.0 (attribution + share-alike required)
+
+frog.mp3
+  "Frogs croaking in a pipe in Thailand" by Amada44 - Wikimedia Commons
+  https://commons.wikimedia.org/wiki/File:Frogs_croaking_in_a_pipe_in_Thailand.flac
+  License: CC-BY-SA 3.0 (attribution + share-alike required)
+
+NOTE before publishing commercially: replace the CC-BY-SA clips (duck, pig, frog)
+with CC0 or purchased sounds, or show this attribution inside the app.
+
+Animals without a file in this folder use the app's voice reading their sound (e.g. "Gâu gâu").

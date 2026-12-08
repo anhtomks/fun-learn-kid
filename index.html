@@ -1,0 +1,2473 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bé Vui Học</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff8e7;
+    --ink: #3b2f4a;
+    --muted: #7a6d88;
+    --card: #ffffff;
+    --shadow: 0 6px 0 rgba(59, 47, 74, .15);
+    --c1: #ff7a7a; --c2: #5ec8f2; --c3: #ffc93c; --c4: #7bd88f; --c5: #c39bff; --c6: #ff9f5a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Baloo 2", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  button { font-family: inherit; color: inherit; border: 0; cursor: pointer; }
+
+  /* ---------- Top bar ---------- */
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; height: 84px;
+  }
+  .round {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--card); box-shadow: var(--shadow);
+    font-size: 30px; display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .round:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(59,47,74,.15); }
+  .title { font-size: 28px; font-weight: 800; flex: 1; line-height: 1; }
+  .title small { display: block; font-size: 16px; color: var(--muted); font-weight: 500; }
+  .stars {
+    background: var(--card); box-shadow: var(--shadow); border-radius: 30px;
+    padding: 6px 16px; font-size: 24px; font-weight: 800;
+  }
+  .lang {
+    display: flex; background: var(--card); border-radius: 30px; box-shadow: var(--shadow); padding: 4px;
+  }
+  .lang button {
+    background: transparent; border-radius: 26px; padding: 6px 12px; font-size: 18px; font-weight: 700;
+  }
+  .lang button.on { background: var(--c3); }
+
+  main { height: calc(100% - 84px); position: relative; }
+  .screen { position: absolute; inset: 0; display: none; padding: 8px 16px 16px; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ---------- Home ---------- */
+  .menu {
+    flex: 1; display: flex; flex-wrap: wrap; gap: 20px;
+    justify-content: center; align-content: center;
+    max-width: 1000px; width: 100%; margin: 0 auto; overflow-y: auto;
+  }
+  .tile {
+    flex: 0 0 calc((100% - 40px) / 3);
+    border-radius: 32px; padding: 20px; min-height: 180px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 10px 0 rgba(59,47,74,.18); transition: transform .1s;
+  }
+  .tile:active { transform: translateY(6px) scale(.98); box-shadow: 0 4px 0 rgba(59,47,74,.18); }
+  .tile .ico { font-size: 72px; line-height: 1; }
+  .tile .vi { font-size: 30px; font-weight: 800; margin-top: 8px; }
+  .tile .en { font-size: 20px; opacity: .75; }
+
+  /* ---------- Shared ---------- */
+  .prompt {
+    text-align: center; font-size: 32px; font-weight: 800; min-height: 90px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .prompt .en { font-size: 22px; color: var(--muted); font-weight: 600; }
+  .prompt-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .speak-btn {
+    width: 76px; height: 76px; font-size: 38px; background: var(--c3);
+  }
+  .speak-btn.talking { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.12); } }
+  .hide { display: none !important; }
+
+  /* ---------- Animals ---------- */
+  .animals {
+    /* Rows share the remaining height so every animal fits on screen */
+    flex: 1; min-height: 0; display: grid; gap: 16px;
+    grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(0, 1fr);
+    max-width: 900px; width: 100%; margin: 0 auto; padding-bottom: 10px;
+  }
+  .animals.many { grid-template-columns: repeat(5, 1fr); max-width: 1000px; }
+  .tabs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding-bottom: 4px; }
+  .tab {
+    background: var(--card); border-radius: 22px; padding: 8px 16px; box-shadow: var(--shadow);
+    font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 6px;
+  }
+  .tab .ico { font-size: 28px; }
+  .tab.on { background: var(--c3); outline: 3px solid var(--ink); }
+  .color-obj {
+    width: min(38vw, 190px); aspect-ratio: 1; border-radius: 28px; background: var(--card);
+    box-shadow: var(--shadow); font-size: clamp(64px, 13vw, 110px); display: grid; place-items: center;
+  }
+  .animal {
+    background: var(--card); border-radius: 28px; box-shadow: var(--shadow);
+    font-size: clamp(40px, min(9vw, 11vh), 96px); min-height: 0;
+    display: grid; place-items: center;
+  }
+
+  /* ---------- Counting ---------- */
+  .count-area {
+    flex: 1; display: flex; flex-wrap: wrap; gap: 12px;
+    justify-content: center; align-content: center;
+    max-width: 800px; margin: 0 auto;
+  }
+  .thing {
+    font-size: clamp(48px, 10vw, 80px); background: transparent;
+    width: 1.4em; height: 1.4em; border-radius: 50%; position: relative;
+    transition: transform .15s;
+  }
+  .thing.counted { background: #fff1b8; transform: scale(1.08); }
+  .thing .num {
+    position: absolute; top: -6px; right: -6px; font-size: 22px; font-weight: 800;
+    background: var(--c1); color: #fff; width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  .choices { display: flex; gap: 20px; justify-content: center; padding: 12px 0; }
+  .choice {
+    width: 110px; height: 110px; border-radius: 28px; font-size: 64px; font-weight: 800;
+    box-shadow: 0 8px 0 rgba(59,47,74,.18); color: #fff;
+  }
+  .choice:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(59,47,74,.18); }
+
+  /* ---------- Colors ---------- */
+  .balloons {
+    flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;
+    max-width: 600px; width: 100%; margin: 0 auto; align-content: center; justify-items: center;
+  }
+  .balloon {
+    width: min(38vw, 200px); aspect-ratio: 4/5; border-radius: 50% 50% 48% 48%;
+    box-shadow: inset -14px -18px 0 rgba(0,0,0,.12), 0 8px 0 rgba(59,47,74,.15);
+    position: relative;
+  }
+  .balloon::after {
+    content: ""; position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%);
+    border: 10px solid transparent; border-top-color: inherit;
+  }
+  .balloon.pop { animation: pop .35s forwards; }
+  @keyframes pop { to { transform: scale(1.5); opacity: 0; } }
+
+  /* ---------- Draw ---------- */
+  .draw-wrap { flex: 1; display: flex; gap: 12px; min-height: 0; }
+  canvas {
+    flex: 1; background: #fff; border-radius: 24px; box-shadow: var(--shadow);
+    touch-action: none; min-width: 0;
+  }
+  .palette {
+    display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 4px;
+  }
+  .swatch {
+    width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: var(--shadow); border: 4px solid #fff;
+  }
+  .swatch.on { outline: 4px solid var(--ink); }
+
+  /* ---------- Coloring book ---------- */
+  .cb-gallery {
+    flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    max-width: 1000px; width: 100%; margin: 0 auto; align-content: start; overflow-y: auto; padding: 4px 4px 12px;
+  }
+  .cb-thumb {
+    background: var(--card); border-radius: 24px; box-shadow: var(--shadow);
+    padding: 10px; display: flex; flex-direction: column; align-items: center;
+  }
+  .cb-thumb:active { transform: translateY(4px); }
+  .cb-thumb .cb-art { width: min(100%, 22vh); aspect-ratio: 1; pointer-events: none; }
+  .cb-thumb span { font-size: 20px; font-weight: 700; }
+  .cb-stage {
+    flex: 1; background: #fff; border-radius: 24px; box-shadow: var(--shadow);
+    display: grid; place-items: center; min-width: 0; min-height: 0; padding: 8px;
+  }
+  /* Paint canvas (bottom) + outline svg (top) stacked in one square box */
+  .cb-art { position: relative; background: #fff; isolation: isolate; }
+  .cb-art > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* White-filled outlines multiplied over the paint: white lets paint show,
+     dark lines stay dark, and lines hidden behind other shapes stay hidden. */
+  .cb-art svg { mix-blend-mode: multiply; }
+  .cb-stage .cb-art svg { touch-action: none; }
+  svg .r {
+    fill: #ffffff; stroke: #3b2f4a; stroke-width: 5; stroke-linejoin: round;
+    cursor: pointer;
+  }
+  #cbPalette {
+    display: grid; grid-template-columns: repeat(2, 60px); gap: 8px;
+    align-content: start; justify-items: center;
+  }
+  .round.on { background: var(--c3); outline: 4px solid var(--ink); }
+  svg .ink { fill: #3b2f4a; pointer-events: none; }
+  svg .ln { fill: none; stroke: #3b2f4a; stroke-width: 5; stroke-linecap: round; pointer-events: none; }
+
+  /* ---------- Profiles ---------- */
+  .profile-chip {
+    display: flex; align-items: center; gap: 6px; background: var(--card); box-shadow: var(--shadow);
+    border-radius: 30px; padding: 4px 16px 4px 8px; font-size: 20px; font-weight: 800; height: 52px;
+  }
+  .profile-chip #chipAvatar { font-size: 30px; }
+  .profile-list {
+    flex: 1; display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-content: center;
+    overflow-y: auto; max-width: 1000px; width: 100%; margin: 0 auto; padding: 12px;
+  }
+  .profile-card {
+    position: relative; width: 210px; min-height: 230px; background: var(--card); border-radius: 28px;
+    box-shadow: 0 8px 0 rgba(59,47,74,.18); padding: 16px 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+  }
+  .profile-card:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(59,47,74,.18); }
+  .profile-card .av { font-size: 76px; line-height: 1.1; }
+  .profile-card .nm { font-size: 30px; font-weight: 800; }
+  .profile-card .sr { font-size: 22px; font-weight: 800; }
+  .profile-card .st { font-size: 15px; color: var(--muted); font-weight: 600; text-align: center; }
+  .profile-card.add { background: transparent; border: 4px dashed #cbbfa8; box-shadow: none; color: var(--muted); }
+  .profile-card .del {
+    position: absolute; top: -12px; right: -12px; width: 48px; height: 48px; font-size: 22px; background: var(--c1);
+  }
+  .profile-card.editing { outline: 4px dashed var(--c2); }
+  .profile-tools { display: flex; justify-content: flex-end; }
+  .modal {
+    position: fixed; inset: 0; background: rgba(59,47,74,.45); display: grid; place-items: center;
+    z-index: 40; padding: 16px;
+  }
+  .modal-card {
+    background: var(--card); border-radius: 28px; padding: 24px; width: min(520px, 100%);
+    display: flex; flex-direction: column; gap: 16px; max-height: 100%; overflow-y: auto;
+  }
+  .form-title { min-height: 0; }
+  #nameInput {
+    font: inherit; font-size: 32px; font-weight: 700; padding: 10px 18px; border-radius: 18px;
+    border: 3px solid #e5dccb; text-align: center; color: var(--ink); background: #fff;
+    user-select: text; -webkit-user-select: text; width: 100%;
+  }
+  #nameInput:focus { outline: none; border-color: var(--c2); }
+  .avatar-pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .avatar-pick button { font-size: 40px; background: #f6f0e2; border-radius: 18px; aspect-ratio: 1; }
+  .avatar-pick button.on { background: var(--c3); outline: 4px solid var(--ink); }
+  .form-actions { display: flex; gap: 12px; justify-content: center; }
+  .btn-main, .btn-ghost { font-size: 24px; font-weight: 800; padding: 12px 28px; border-radius: 20px; }
+  .btn-main { background: var(--c4); box-shadow: var(--shadow); }
+  .btn-ghost { background: #f1ebdd; }
+
+  /* ---------- Parent voice recorder ---------- */
+  .rec-top { display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .rec-lang button { font-size: 16px; }
+  .rec-hint { text-align: center; color: var(--muted); font-size: 16px; font-weight: 600; padding: 8px 8px; max-width: 820px; margin: 0 auto; }
+  .rec-list {
+    flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    max-width: 820px; width: 100%; margin: 0 auto; padding: 4px 6px 16px;
+  }
+  .rec-row {
+    display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 20px;
+    padding: 8px 12px; box-shadow: 0 4px 0 rgba(59,47,74,.12); flex-shrink: 0;
+  }
+  .rec-row .ri { font-size: 32px; width: 46px; text-align: center; flex-shrink: 0; font-weight: 800; }
+  .rec-row .ri.sw { width: 34px; height: 34px; border-radius: 50%; margin: 0 6px; border: 3px solid #e5dccb; }
+  .rec-row .rt { flex: 1; min-width: 0; cursor: pointer; }
+  .rec-row .rt b { display: block; font-size: 21px; }
+  .rec-row .rt small { font-size: 14px; font-weight: 700; color: var(--muted); }
+  .rec-row.has .rt small { color: #2e9e4f; }
+  .rec-row .round { width: 52px; height: 52px; font-size: 24px; }
+  .rec-row .round[disabled] { opacity: .3; pointer-events: none; }
+  .rec-row.recording { outline: 4px solid var(--c1); }
+  .rec-row.recording .rec { background: var(--c1); animation: pulse 1s ease-in-out infinite; }
+  .gate-answers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .gate-answers button { font-size: 34px; font-weight: 800; background: #f6f0e2; border-radius: 18px; padding: 14px 0; }
+
+  /* ---------- Effects ---------- */
+  .bounce { animation: bounce .5s; }
+  @keyframes bounce {
+    0%,100% { transform: scale(1); } 30% { transform: scale(1.25) rotate(-6deg); } 60% { transform: scale(.95) rotate(4deg); }
+  }
+  .shake { animation: shake .4s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); }
+  }
+  .confetti {
+    position: fixed; top: -40px; font-size: 32px; pointer-events: none; z-index: 50;
+    animation: fall 1.6s ease-in forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+  @media (max-width: 600px) {
+    .title { font-size: 22px; }
+    .title small { display: none; }
+    .menu { gap: 12px; }
+    .tile { flex-basis: calc((100% - 12px) / 2); min-height: 140px; padding: 12px; }
+    .cb-gallery { grid-template-columns: repeat(2, 1fr); }
+    .profile-chip #chipName { display: none; }
+    .rec-row .rt b { font-size: 17px; }
+    .rec-row .round { width: 44px; height: 44px; font-size: 20px; }
+    .rec-row .ri { font-size: 26px; width: 34px; }
+    .profile-chip { padding: 4px 6px; height: 44px; flex-shrink: 0; }
+    .profile-chip #chipAvatar { font-size: 26px; }
+    header { gap: 6px; padding: 10px 10px; }
+    header .round { width: 46px; height: 46px; font-size: 22px; }
+    .title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 18px; }
+    .stars { padding: 4px 10px; font-size: 18px; white-space: nowrap; flex-shrink: 0; }
+    .lang { flex-shrink: 0; }
+    .lang button { padding: 4px 7px; font-size: 13px; }
+    .profile-card { width: calc(50% - 12px); min-height: 190px; }
+    .profile-card .av { font-size: 56px; }
+    #cbPalette {
+      grid-template-columns: none; grid-template-rows: repeat(2, 60px);
+      grid-auto-flow: column; overflow-x: auto; justify-content: start;
+    }
+    .tile .ico { font-size: 52px; }
+    .tile .vi { font-size: 22px; }
+    .animals, .animals.many { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .tab { padding: 6px 12px; }
+    .tab .txt { display: none; }
+    .choice { width: 88px; height: 88px; font-size: 48px; }
+    .draw-wrap { flex-direction: column-reverse; }
+    .palette { flex-direction: row; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="round hide" id="backBtn" aria-label="Back">🏠</button>
+  <div class="title" id="title">Bé Vui Học<small>Fun Learning</small></div>
+  <button class="profile-chip hide" id="profileChip" aria-label="Đổi bé">
+    <span id="chipAvatar"></span><span id="chipName"></span>
+  </button>
+  <div class="stars">⭐ <span id="starCount">0</span></div>
+  <div class="lang" id="lang">
+    <button data-mode="vi">VI</button>
+    <button data-mode="both">VI+EN</button>
+    <button data-mode="en">EN</button>
+  </div>
+</header>
+
+<main>
+  <!-- PROFILES -->
+  <section class="screen" id="profiles">
+    <div class="profile-list" id="profileList"></div>
+    <div class="profile-tools">
+      <button class="round" id="voicesBtn" aria-label="Thu âm giọng bố mẹ">🎙️</button>
+      <button class="round" id="manageBtn" aria-label="Quản lý (bố mẹ)">⚙️</button>
+    </div>
+    <div class="modal hide" id="profileForm">
+      <div class="modal-card">
+        <div class="form-title prompt" id="formTitle"></div>
+        <input id="nameInput" maxlength="16" autocomplete="off" placeholder="Bin, Na, Su…">
+        <div class="avatar-pick" id="avatarPick"></div>
+        <div class="form-actions">
+          <button class="btn-ghost" id="formCancel">Hủy</button>
+          <button class="btn-main" id="formSave">✅ Xong</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARENT VOICE RECORDER -->
+  <section class="screen" id="voices">
+    <div class="rec-top">
+      <div class="tabs" id="recTabs"></div>
+      <div class="lang rec-lang" id="recLang">
+        <button data-l="vi">🇻🇳 Tiếng Việt</button>
+        <button data-l="en">🇬🇧 English</button>
+      </div>
+    </div>
+    <div class="rec-hint">
+      Bấm 🎙️ rồi đọc câu, bấm ⏹️ để dừng (tự dừng sau 8 giây). Giọng bố mẹ sẽ thay giọng máy.
+      Bấm vào chữ để nghe thử.
+    </div>
+    <div class="rec-list" id="recList"></div>
+  </section>
+
+  <!-- PARENT GATE -->
+  <div class="modal hide" id="gate">
+    <div class="modal-card">
+      <div class="form-title prompt" id="gateQ"></div>
+      <div class="gate-answers" id="gateAnswers"></div>
+      <div class="form-actions"><button class="btn-ghost" id="gateCancel">Hủy</button></div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <section class="screen active" id="home">
+    <div class="menu">
+      <button class="tile" style="background:var(--c1)" data-go="animals">
+        <span class="ico">🐶</span><span class="vi">Con vật</span><span class="en">Animals</span>
+      </button>
+      <button class="tile" style="background:var(--c2)" data-go="count">
+        <span class="ico">🍎</span><span class="vi">Đếm số</span><span class="en">Counting</span>
+      </button>
+      <button class="tile" style="background:var(--c3)" data-go="colors">
+        <span class="ico">🎈</span><span class="vi">Màu sắc</span><span class="en">Colors</span>
+      </button>
+      <button class="tile" style="background:var(--c4)" data-go="draw">
+        <span class="ico">🖍️</span><span class="vi">Vẽ tranh</span><span class="en">Drawing</span>
+      </button>
+      <button class="tile" style="background:var(--c5)" data-go="coloring">
+        <span class="ico">🎨</span><span class="vi">Tô màu</span><span class="en">Coloring</span>
+      </button>
+      <button class="tile" style="background:var(--c6)" data-go="vehicles">
+        <span class="ico">🚗</span><span class="vi">Xe cộ</span><span class="en">Vehicles</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- VEHICLES (same layout as animals) -->
+  <section class="screen" id="vehicles">
+    <div class="tabs" id="vehicleTabs"></div>
+    <div class="prompt" id="vehicleLabel"></div>
+    <div class="animals" id="vehicleGrid"></div>
+  </section>
+
+  <!-- ANIMALS -->
+  <section class="screen" id="animals">
+    <div class="tabs" id="animalTabs"></div>
+    <div class="prompt" id="animalLabel"></div>
+    <div class="animals" id="animalGrid"></div>
+  </section>
+
+  <!-- COUNTING -->
+  <section class="screen" id="count">
+    <div class="prompt-row">
+      <button class="round speak-btn" id="countSpeak" aria-label="Đọc lại câu hỏi">🔊</button>
+      <div class="prompt" id="countPrompt"></div>
+    </div>
+    <div class="count-area" id="countArea"></div>
+    <div class="choices" id="countChoices"></div>
+  </section>
+
+  <!-- COLORS -->
+  <section class="screen" id="colors">
+    <div class="prompt-row">
+      <button class="round speak-btn" id="colorSpeak" aria-label="Đọc lại câu hỏi">🔊</button>
+      <div class="prompt" id="colorPrompt"></div>
+    </div>
+    <div class="balloons" id="balloonArea"></div>
+  </section>
+
+  <!-- DRAW -->
+  <section class="screen" id="draw">
+    <div class="draw-wrap">
+      <div class="palette" id="palette"></div>
+      <canvas id="canvas"></canvas>
+    </div>
+  </section>
+
+  <!-- COLORING BOOK -->
+  <section class="screen" id="coloring">
+    <div class="cb-gallery" id="cbGallery"></div>
+    <div class="draw-wrap hide" id="cbView">
+      <div class="palette" id="cbPalette"></div>
+      <div class="cb-stage" id="cbStage"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* =========================================================
+   DATA
+   ========================================================= */
+// Animals grouped into tabs. snd = real recording in sounds/ (see sounds/CREDITS.txt);
+// animals without snd have their sound read aloud by the voice instead.
+const ANIMAL_GROUPS = [
+  { id: "farm", e: "🏡", vi: "Trang trại", en: "Farm", items: [
+    { id: "dog",     e: "🐶", snd: "dog",   vi: "Con chó",   en: "Dog",           sVi: "Gâu gâu",   sEn: "Woof woof" },
+    { id: "cat",     e: "🐱", snd: "cat",   vi: "Con mèo",   en: "Cat",           sVi: "Meo meo",   sEn: "Meow" },
+    { id: "cow",     e: "🐮", snd: "cow",   vi: "Con bò",    en: "Cow",           sVi: "Ò ò",       sEn: "Moo" },
+    { id: "buffalo", e: "🐃",               vi: "Con trâu",  en: "Water buffalo", sVi: "Nghé ọ",    sEn: "Moo" },
+    { id: "horse",   e: "🐴", snd: "horse", vi: "Con ngựa",  en: "Horse",         sVi: "Hí hí",     sEn: "Neigh" },
+    { id: "goat",    e: "🐐", snd: "goat",  vi: "Con dê",    en: "Goat",          sVi: "Be he he",  sEn: "Maa maa" },
+    { id: "pig",     e: "🐷", snd: "pig",   vi: "Con lợn",   en: "Pig",           sVi: "Ụt ịt",     sEn: "Oink oink" },
+    { id: "sheep",   e: "🐑", snd: "sheep", vi: "Con cừu",   en: "Sheep",         sVi: "Be be",     sEn: "Baa" },
+    { id: "rooster", e: "🐓",               vi: "Gà trống",  en: "Rooster",       sVi: "Ò ó o",     sEn: "Cock-a-doodle-doo" },
+    { id: "duck",    e: "🦆", snd: "duck",  vi: "Con vịt",   en: "Duck",          sVi: "Cạp cạp",   sEn: "Quack quack" },
+  ]},
+  { id: "wild", e: "🌳", vi: "Rừng xanh", en: "Jungle", items: [
+    { id: "lion",     e: "🦁",              vi: "Sư tử",     en: "Lion",          sVi: "Gừ ừ ừ",    sEn: "Roar" },
+    { id: "tiger",    e: "🐯",              vi: "Con hổ",    en: "Tiger",         sVi: "Gầm gừ",    sEn: "Grrr" },
+    { id: "elephant", e: "🐘",              vi: "Con voi",   en: "Elephant",      sVi: "Ù ù",       sEn: "Toot toot" },
+    { id: "monkey",   e: "🐵",              vi: "Con khỉ",   en: "Monkey",        sVi: "Khẹc khẹc", sEn: "Ooh ooh aah aah" },
+    { id: "bear",     e: "🐻",              vi: "Con gấu",   en: "Bear",          sVi: "Gừ gừ",     sEn: "Growl" },
+    { id: "wolf",     e: "🐺",              vi: "Chó sói",   en: "Wolf",          sVi: "Hú hú",     sEn: "Awoooo" },
+    { id: "snake",    e: "🐍",              vi: "Con rắn",   en: "Snake",         sVi: "Xì xì",     sEn: "Hiss" },
+    { id: "frog",     e: "🐸", snd: "frog", vi: "Con ếch",   en: "Frog",          sVi: "Ộp ộp",     sEn: "Ribbit" },
+  ]},
+  { id: "sky", e: "🦋", vi: "Chim & côn trùng", en: "Birds & bugs", items: [
+    { id: "chick",   e: "🐥", snd: "chick", vi: "Gà con",    en: "Chick",         sVi: "Chíp chíp", sEn: "Cheep cheep" },
+    { id: "hen",     e: "🐔",               vi: "Gà mái",    en: "Hen",           sVi: "Cục tác",   sEn: "Cluck cluck" },
+    { id: "bird",    e: "🐦",               vi: "Con chim",  en: "Bird",          sVi: "Líu lo",    sEn: "Tweet tweet" },
+    { id: "owl",     e: "🦉",               vi: "Cú mèo",    en: "Owl",           sVi: "Cú cú",     sEn: "Hoo hoo" },
+    { id: "parrot",  e: "🦜",               vi: "Con vẹt",   en: "Parrot",        sVi: "Xin chào",  sEn: "Hello" },
+    { id: "bee",     e: "🐝",               vi: "Con ong",   en: "Bee",           sVi: "Vo ve",     sEn: "Buzz buzz" },
+    { id: "cricket", e: "🦗",               vi: "Con dế",    en: "Cricket",       sVi: "Ri ri",     sEn: "Chirp chirp" },
+  ]},
+  { id: "sea", e: "🌊", vi: "Dưới nước", en: "Sea", items: [
+    { id: "fish",    e: "🐟",               vi: "Con cá",          en: "Fish",    sVi: "Bụp bụp",   sEn: "Blub blub" },
+    { id: "whale",   e: "🐳",               vi: "Cá voi",          en: "Whale",   sVi: "Phì phì",   sEn: "Whoosh" },
+    { id: "dolphin", e: "🐬",               vi: "Cá heo",          en: "Dolphin", sVi: "Éc éc",     sEn: "Eee eee" },
+    { id: "seal",    e: "🦭",               vi: "Hải cẩu",         en: "Seal",    sVi: "Ẳng ẳng",   sEn: "Arf arf" },
+    { id: "crab",    e: "🦀",               vi: "Con cua",         en: "Crab",    sVi: "Kẹp kẹp",   sEn: "Snip snap" },
+    { id: "penguin", e: "🐧",               vi: "Chim cánh cụt",   en: "Penguin", sVi: "Quác quác", sEn: "Squawk" },
+    { id: "octopus", e: "🐙",               vi: "Bạch tuộc",       en: "Octopus", sVi: "Lắc lư",    sEn: "Wiggle wiggle" },
+  ]},
+];
+const ANIMALS = ANIMAL_GROUPS.flatMap(g => g.items);
+
+// Vehicles. snd = [synth recipe, options] played by VSOUND (generated in code, no files).
+const VEHICLE_GROUPS = [
+  { id: "road", e: "🛣️", vi: "Đường bộ", en: "Road", items: [
+    { id: "car",        e: "🚗", vi: "Ô tô",           en: "Car",          sVi: "Bíp bíp",        sEn: "Beep beep",      snd: ["horn"] },
+    { id: "taxi",       e: "🚕", vi: "Xe taxi",        en: "Taxi",         sVi: "Bíp bíp bíp",    sEn: "Beep beep beep", snd: ["horn", { lo: 470, hi: 590, n: 3, len: 0.15 }] },
+    { id: "bus",        e: "🚌", vi: "Xe buýt",        en: "Bus",          sVi: "Bim bim",        sEn: "Honk honk",      snd: ["horn", { lo: 233, hi: 294, n: 2, len: 0.35 }] },
+    { id: "truck",      e: "🚚", vi: "Xe tải",         en: "Truck",        sVi: "Ầm ầm",          sEn: "Rumble rumble",  snd: ["engine", { from: 45, to: 80, len: 1.6, rate: 12, peak: 0.35 }] },
+    { id: "motorbike",  e: "🛵", vi: "Xe máy",         en: "Scooter",      sVi: "Brừm brừm",      sEn: "Vroom vroom",    snd: ["engine", { from: 90, to: 220, len: 1.4, rate: 30 }] },
+    { id: "bicycle",    e: "🚲", vi: "Xe đạp",         en: "Bicycle",      sVi: "Kính coong",     sEn: "Ring ring",      snd: ["bell"] },
+    { id: "tractor",    e: "🚜", vi: "Máy cày",        en: "Tractor",      sVi: "Tạch tạch tạch", sEn: "Putt putt putt", snd: ["putt"] },
+    { id: "police",     e: "🚓", vi: "Xe cảnh sát",    en: "Police car",   sVi: "Hú hú",          sEn: "Wee-woo",        snd: ["wail"] },
+    { id: "ambulance",  e: "🚑", vi: "Xe cứu thương",  en: "Ambulance",    sVi: "Ò e ò e",        sEn: "Nee-naw",        snd: ["hilo"] },
+    { id: "firetruck",  e: "🚒", vi: "Xe cứu hỏa",     en: "Fire truck",   sVi: "Tu tu tu",       sEn: "Woo woo",        snd: ["yelp"] },
+  ]},
+  { id: "skyrail", e: "🚆", vi: "Đường ray & bầu trời", en: "Rail & sky", items: [
+    { id: "train",      e: "🚂", vi: "Tàu hỏa",        en: "Train",        sVi: "Tu tu, xình xịch", sEn: "Choo choo",    snd: ["whistle"] },
+    { id: "bullet",     e: "🚄", vi: "Tàu cao tốc",    en: "Bullet train", sVi: "Vút",            sEn: "Whoosh",         snd: ["whoosh"] },
+    { id: "metro",      e: "🚇", vi: "Tàu điện ngầm",  en: "Subway",       sVi: "Xình xịch",      sEn: "Clickety-clack", snd: ["clack"] },
+    { id: "cablecar",   e: "🚡", vi: "Cáp treo",       en: "Cable car",    sVi: "Lắc lư",         sEn: "Swing swing",    snd: ["swing"] },
+    { id: "airplane",   e: "✈️", vi: "Máy bay",        en: "Airplane",     sVi: "Vù vù",          sEn: "Zoom",           snd: ["jet"] },
+    { id: "helicopter", e: "🚁", vi: "Trực thăng",     en: "Helicopter",   sVi: "Phành phạch",    sEn: "Chop chop",      snd: ["chop"] },
+    { id: "rocket",     e: "🚀", vi: "Tên lửa",        en: "Rocket",       sVi: "Vèo",            sEn: "Blast off",      snd: ["rocket"] },
+  ]},
+  { id: "water", e: "🌊", vi: "Đường thủy", en: "Water", items: [
+    { id: "ship",       e: "🚢", vi: "Tàu thủy",       en: "Ship",         sVi: "Tu tu",          sEn: "Toot toot",      snd: ["horn", { lo: 110, hi: 139, n: 1, len: 1.3 }] },
+    { id: "ferry",      e: "⛴️", vi: "Phà",            en: "Ferry",        sVi: "Tu ú",           sEn: "Toot",           snd: ["horn", { lo: 147, hi: 185, n: 2, len: 0.6 }] },
+    { id: "sailboat",   e: "⛵", vi: "Thuyền buồm",    en: "Sailboat",     sVi: "Lướt lướt",      sEn: "Swish swish",    snd: ["swish"] },
+    { id: "speedboat",  e: "🚤", vi: "Ca nô",          en: "Speedboat",    sVi: "Brừm",           sEn: "Vroom",          snd: ["engine", { from: 110, to: 260, len: 1.5, rate: 40 }] },
+    { id: "canoe",      e: "🛶", vi: "Xuồng",          en: "Canoe",        sVi: "Khua khua",      sEn: "Splash splash",  snd: ["splash"] },
+  ]},
+];
+const VEHICLES = VEHICLE_GROUPS.flatMap(g => g.items);
+
+// Preload animal recordings once.
+const animalAudio = {};
+ANIMALS.filter(a => a.snd).forEach(a => {
+  const au = new Audio(`sounds/${a.snd}.mp3`);
+  au.preload = "auto";
+  animalAudio[a.snd] = au;
+});
+let playingAudio = null;
+
+const NUM_VI = ["không","một","hai","ba","bốn","năm","sáu","bảy","tám","chín","mười"];
+const NUM_EN = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+
+const THINGS = [
+  { e: "🍎", vi: "quả táo",       en: "apples" },
+  { e: "⭐", vi: "ngôi sao",      en: "stars" },
+  { e: "🐟", vi: "con cá",        en: "fish" },
+  { e: "🌸", vi: "bông hoa",      en: "flowers" },
+  { e: "🚗", vi: "chiếc ô tô",    en: "cars" },
+  { e: "🍌", vi: "quả chuối",     en: "bananas" },
+  { e: "🐞", vi: "con bọ rùa",    en: "ladybugs" },
+  { e: "🎈", vi: "quả bóng bay",  en: "balloons" },
+  { e: "🍓", vi: "quả dâu",       en: "strawberries" },
+  { e: "🐤", vi: "chú gà con",    en: "chicks" },
+  { e: "🦋", vi: "con bướm",      en: "butterflies" },
+  { e: "🍊", vi: "quả cam",       en: "oranges" },
+  { e: "🧁", vi: "chiếc bánh",    en: "cupcakes" },
+  { e: "🐢", vi: "con rùa",       en: "turtles" },
+  { e: "⚽", vi: "quả bóng",      en: "balls" },
+  { e: "🐝", vi: "con ong",       en: "bees" },
+  { e: "🚲", vi: "chiếc xe đạp",  en: "bikes" },
+  { e: "🦆", vi: "con vịt",       en: "ducks" },
+  { e: "🍉", vi: "miếng dưa hấu", en: "watermelon slices" },
+  { e: "🐠", vi: "chú cá vàng",   en: "goldfish" },
+];
+
+const COLORS = [
+  { hex: "#ff4d4d", vi: "đỏ",         en: "red" },
+  { hex: "#3d8bff", vi: "xanh dương", en: "blue" },
+  { hex: "#ffd23f", vi: "vàng",       en: "yellow" },
+  { hex: "#3cc45a", vi: "xanh lá",    en: "green" },
+  { hex: "#ff9a2e", vi: "cam",        en: "orange" },
+  { hex: "#a05cff", vi: "tím",        en: "purple" },
+  { hex: "#ff7ac6", vi: "hồng",       en: "pink" },
+];
+
+// The colors game also uses brown and white (palettes keep COLORS).
+const GAME_COLORS = [...COLORS,
+  { hex: "#8b5a2b", vi: "nâu",   en: "brown" },
+  { hex: "#ffffff", vi: "trắng", en: "white" },
+];
+
+// Things kids know by color, for "What is yellow?" rounds. c = color's en name.
+const COLOR_OBJECTS = [
+  { e: "🍎", c: "red",    vi: "quả táo",         en: "apple" },
+  { e: "🍓", c: "red",    vi: "quả dâu",         en: "strawberry" },
+  { e: "🍅", c: "red",    vi: "quả cà chua",     en: "tomato" },
+  { e: "🚒", c: "red",    vi: "xe cứu hỏa",      en: "fire truck" },
+  { e: "🍌", c: "yellow", vi: "quả chuối",       en: "banana" },
+  { e: "🌞", c: "yellow", vi: "ông mặt trời",    en: "sun" },
+  { e: "🐥", c: "yellow", vi: "chú gà con",      en: "chick" },
+  { e: "🌽", c: "yellow", vi: "bắp ngô",         en: "corn" },
+  { e: "🥦", c: "green",  vi: "cây súp lơ xanh", en: "broccoli" },
+  { e: "🐸", c: "green",  vi: "con ếch",         en: "frog" },
+  { e: "🥒", c: "green",  vi: "quả dưa chuột",   en: "cucumber" },
+  { e: "🍀", c: "green",  vi: "chiếc lá",        en: "clover" },
+  { e: "🍊", c: "orange", vi: "quả cam",         en: "orange" },
+  { e: "🥕", c: "orange", vi: "củ cà rốt",       en: "carrot" },
+  { e: "🎃", c: "orange", vi: "quả bí ngô",      en: "pumpkin" },
+  { e: "🐳", c: "blue",   vi: "cá voi",          en: "whale" },
+  { e: "💧", c: "blue",   vi: "giọt nước",       en: "water drop" },
+  { e: "🫐", c: "blue",   vi: "quả việt quất",   en: "blueberry" },
+  { e: "🍇", c: "purple", vi: "chùm nho",        en: "bunch of grapes" },
+  { e: "🍆", c: "purple", vi: "quả cà tím",      en: "eggplant" },
+  { e: "🐷", c: "pink",   vi: "con lợn",         en: "pig" },
+  { e: "🦩", c: "pink",   vi: "con hồng hạc",    en: "flamingo" },
+  { e: "🎀", c: "pink",   vi: "chiếc nơ",        en: "bow" },
+  { e: "🐻", c: "brown",  vi: "con gấu",         en: "bear" },
+  { e: "🍫", c: "brown",  vi: "thanh sô-cô-la",  en: "chocolate bar" },
+  { e: "🥔", c: "brown",  vi: "củ khoai tây",    en: "potato" },
+  { e: "☁️", c: "white",  vi: "đám mây",         en: "cloud" },
+  { e: "⛄", c: "white",  vi: "người tuyết",     en: "snowman" },
+  { e: "🥚", c: "white",  vi: "quả trứng",       en: "egg" },
+];
+
+/** Pick a random item, avoiding the previous pick so rounds don't repeat. */
+function pickFresh(list, last) {
+  if (list.length < 2) return list[0];
+  let x;
+  do { x = list[rand(list.length)]; } while (x === last);
+  return x;
+}
+const capFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+const PRAISE = [
+  ["Giỏi quá!", "Great job!"],
+  ["Tuyệt vời!", "Awesome!"],
+  ["Đúng rồi!", "That's right!"],
+  ["Bé thông minh quá!", "So smart!"],
+];
+const RETRY = ["Thử lại nhé!", "Try again!"];
+
+/* =========================================================
+   STORAGE (safe)
+   ========================================================= */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+let mode = store.get("lang", "both");   // "vi" | "en" | "both"
+
+/* =========================================================
+   VOICE
+   ========================================================= */
+let voices = [];
+function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if (window.speechSynthesis) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+// macOS ships joke/novelty voices (Albert, Bad News, Bubbles, Zarvox…) that
+// sound broken. Never pick them; prefer known natural voices instead.
+const NOVELTY = /albert|bad news|bahh|bells|boing|bubbles|cellos|wobble|good news|jester|organ|superstar|trinoids|whisper|zarvox|fred|junior|ralph|kathy|grandma|grandpa|rocko|eddy|reed|sandy|shelley|flo\b/i;
+const PREFERRED = {
+  vi: [/linh/i, /google.*vi|tiếng việt/i, /microsoft.*(hoaimy|an)/i],
+  en: [/samantha/i, /google us english/i, /microsoft.*(aria|jenny|zira)/i, /ava|allison|susan|karen|moira|tessa/i],
+};
+
+function pickVoice(lang) {
+  const base = lang.slice(0, 2);
+  const list = voices.filter(v => v.lang.replace("_", "-").toLowerCase().startsWith(base) && !NOVELTY.test(v.name));
+  for (const re of PREFERRED[base] || []) {
+    const hit = list.find(v => re.test(v.name));
+    if (hit) return hit;
+  }
+  return list.find(v => v.lang.replace("_", "-") === lang) || list[0] || null;
+}
+
+/* ---------- Parent recordings, stored in IndexedDB as audio blobs ----------
+   Each recording id is "<phrase key>@<vi|en>", e.g. "animal.dog@vi". */
+const voiceURLs = new Map();   // recording id -> object URL
+let voiceDB = null;
+const voiceId = (key, lang) => `${key}@${lang}`;
+
+function openVoiceDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error("no IndexedDB")); return; }
+    const r = indexedDB.open("be-vui-hoc", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("voices");
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+async function loadVoiceRecordings() {
+  try {
+    voiceDB = await openVoiceDB();
+    await new Promise(resolve => {
+      const req = voiceDB.transaction("voices").objectStore("voices").openCursor();
+      req.onsuccess = () => {
+        const c = req.result;
+        if (!c) { resolve(); return; }
+        voiceURLs.set(c.key, URL.createObjectURL(c.value));
+        c.continue();
+      };
+      req.onerror = () => resolve();
+    });
+  } catch { voiceDB = null; }
+}
+
+function voiceTx(fn) {
+  return new Promise((resolve, reject) => {
+    const tx = voiceDB.transaction("voices", "readwrite");
+    fn(tx.objectStore("voices"));
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function saveVoice(id, blob) {
+  if (!voiceDB) throw new Error("no storage");
+  await voiceTx(st => st.put(blob, id));
+  if (voiceURLs.has(id)) URL.revokeObjectURL(voiceURLs.get(id));
+  voiceURLs.set(id, URL.createObjectURL(blob));
+}
+async function deleteVoice(id) {
+  if (voiceDB) await voiceTx(st => st.delete(id));
+  if (voiceURLs.has(id)) URL.revokeObjectURL(voiceURLs.get(id));
+  voiceURLs.delete(id);
+}
+
+/* ---------- Speech sequencer ---------- */
+let speakTimer = null;
+let sayToken = 0;
+let voiceAudio = null;       // parent recording currently playing
+let pendingFinish = null;    // onDone of the sentence currently being said
+const pending = [];          // keep utterances referenced so Chrome doesn't garbage-collect them
+
+/** Stop whatever is being said (computer voice or recording). */
+function stopVoice() {
+  sayToken++;
+  clearTimeout(speakTimer);
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (voiceAudio) { voiceAudio.onended = voiceAudio.onerror = null; voiceAudio.pause(); voiceAudio = null; }
+  document.querySelectorAll(".speak-btn.talking").forEach(b => b.classList.remove("talking"));
+  const f = pendingFinish; pendingFinish = null;
+  if (f) f();
+}
+
+/** Say one sentence with the computer voice; done() runs once afterwards. */
+function ttsSegment(text, lang, done) {
+  if (!window.speechSynthesis) { done(); return; }
+  if (!voices.length) loadVoices();
+  let called = false, guard = null;
+  const once = () => { if (!called) { called = true; clearTimeout(guard); done(); } };
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === "vi" ? "vi-VN" : "en-US";
+  const v = pickVoice(u.lang);
+  if (v) u.voice = v;
+  u.rate = 0.9;
+  u.pitch = 1.1;
+  u.onend = once; u.onerror = once;
+  pending.length = 0; pending.push(u);
+  guard = setTimeout(once, 2500 + text.length * 180);   // safety net if onend never fires
+  speechSynthesis.speak(u);
+  if (speechSynthesis.paused) speechSynthesis.resume();   // Safari sometimes starts paused
+}
+
+/**
+ * Say a list of parts [{vi, en, key}]: all Vietnamese parts, then all English
+ * parts (depending on mode). A part whose key has a parent recording in that
+ * language plays the recording instead of the computer voice.
+ * onDone runs once when everything was said, or when it gets interrupted.
+ */
+function say(parts, onDone) {
+  stopVoice();
+  const token = sayToken;
+  const queue = [];
+  for (const lang of ["vi", "en"]) {
+    if ((lang === "vi" && mode === "en") || (lang === "en" && mode === "vi")) continue;
+    for (const p of parts) {
+      if (!p[lang]) continue;
+      queue.push({ text: p[lang], lang, url: p.key ? voiceURLs.get(voiceId(p.key, lang)) : null });
+    }
+  }
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (pendingFinish === finish) pendingFinish = null;
+    if (onDone) onDone();
+  };
+  pendingFinish = finish;
+  let i = 0;
+  const next = () => {
+    if (token !== sayToken) return;            // interrupted (stopVoice already finished us)
+    if (i >= queue.length) { finish(); return; }
+    const seg = queue[i++];
+    if (!seg.url) { ttsSegment(seg.text, seg.lang, next); return; }
+    const a = new Audio(seg.url);
+    voiceAudio = a;
+    a.onended = a.onerror = () => { if (voiceAudio === a) voiceAudio = null; next(); };
+    a.play().catch(() => { if (token === sayToken) ttsSegment(seg.text, seg.lang, next); });
+  };
+  // Chrome drops utterances queued in the same tick as cancel(); wait briefly.
+  speakTimer = setTimeout(next, 80);
+}
+
+/** Say one Vietnamese + one English sentence. key = recordable phrase id (optional). */
+function speak(vi, en, onDone, key) { say([{ vi, en, key }], onDone); }
+
+/** Render a two-line label (VI big, EN small) according to mode. */
+function label(el, vi, en) {
+  el.innerHTML = "";
+  const a = document.createElement("div");
+  const b = document.createElement("div");
+  b.className = "en";
+  if (mode === "vi") a.textContent = vi;
+  else if (mode === "en") a.textContent = en;
+  else { a.textContent = vi; b.textContent = en; }
+  el.append(a, b);
+}
+
+/* =========================================================
+   SOUND EFFECTS (Web Audio, no files needed)
+   ========================================================= */
+let actx;
+function tone(freqs, dur = 0.12, type = "sine") {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      const t = actx.currentTime + i * dur;
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.5);
+      o.connect(g).connect(actx.destination);
+      o.start(t); o.stop(t + dur * 1.5);
+    });
+  } catch {}
+}
+const sfx = {
+  tap:  () => tone([660], 0.08),
+  win:  () => tone([523, 659, 784, 1047], 0.11, "triangle"),
+  oops: () => tone([300, 240], 0.14, "sine"),
+  pop:  () => tone([900, 500], 0.06, "square"),
+};
+
+/* =========================================================
+   VEHICLE SOUNDS — synthesized with Web Audio (no files, no licenses).
+   Each recipe(ctx, out, startTime, options) schedules sounds and returns
+   its length in seconds.
+   ========================================================= */
+let vBus = null;        // output of the vehicle sound currently playing
+let noiseBuf = null;
+
+function vCtx() {
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+function stopVehicleSound() {
+  if (!vBus) return;
+  const b = vBus; vBus = null;
+  try { b.gain.setTargetAtTime(0, actx.currentTime, 0.03); setTimeout(() => b.disconnect(), 400); } catch {}
+}
+function newVehicleBus() {
+  stopVehicleSound();
+  const c = vCtx(), g = c.createGain();
+  g.gain.value = 0.9;
+  g.connect(c.destination);
+  vBus = g;
+  return g;
+}
+/** A gain node shaped as attack → hold → release, connected to dest. */
+function env(c, dest, t0, dur, peak, attack = 0.02, release = 0.08) {
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(peak, t0 + attack);
+  g.gain.setValueAtTime(peak, t0 + Math.max(attack, dur - release));
+  g.gain.linearRampToValueAtTime(0, t0 + dur);
+  g.connect(dest);
+  return g;
+}
+function oscAt(c, dest, type, freq, t0, dur, peak) {
+  const o = c.createOscillator();
+  o.type = type; o.frequency.setValueAtTime(freq, t0);
+  o.connect(env(c, dest, t0, dur, peak));
+  o.start(t0); o.stop(t0 + dur + 0.05);
+  return o;
+}
+function noiseAt(c, dest, t0, dur, peak, ftype = "lowpass", freq = 800, q = 1) {
+  if (!noiseBuf) {
+    noiseBuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const src = c.createBufferSource();
+  src.buffer = noiseBuf; src.loop = true;
+  const f = c.createBiquadFilter();
+  f.type = ftype; f.frequency.setValueAtTime(freq, t0); f.Q.value = q;
+  src.connect(f).connect(env(c, dest, t0, dur, peak, 0.05, Math.min(0.2, dur / 2)));
+  src.start(t0); src.stop(t0 + dur + 0.05);
+  return f;
+}
+
+const VSOUND = {
+  /** Car-style horn: two detuned saw waves, n beeps. */
+  horn(c, o, t, { lo = 420, hi = 530, n = 2, len = 0.22 } = {}) {
+    for (let i = 0; i < n; i++) {
+      const t0 = t + i * (len + 0.1);
+      const lp = c.createBiquadFilter();
+      lp.type = "lowpass"; lp.frequency.value = 1800;
+      lp.connect(env(c, o, t0, len, 0.22, 0.01, 0.04));
+      [lo, hi].forEach(f => {
+        const x = c.createOscillator();
+        x.type = "sawtooth"; x.frequency.value = f;
+        x.connect(lp); x.start(t0); x.stop(t0 + len + 0.05);
+      });
+    }
+    return n * (len + 0.1);
+  },
+  /** Engine: rumbling saw that revs up and down. */
+  engine(c, o, t, { from = 70, to = 150, len = 1.4, rate = 18, peak = 0.25 } = {}) {
+    const x = c.createOscillator();
+    x.type = "sawtooth";
+    x.frequency.setValueAtTime(from, t);
+    x.frequency.exponentialRampToValueAtTime(to, t + len * 0.6);
+    x.frequency.exponentialRampToValueAtTime(from * 1.1, t + len);
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 900;
+    const am = c.createGain(); am.gain.value = 0.6;
+    const lfo = c.createOscillator(), depth = c.createGain();
+    lfo.frequency.value = rate; depth.gain.value = 0.4;
+    lfo.connect(depth).connect(am.gain);
+    x.connect(lp).connect(am).connect(env(c, o, t, len, peak, 0.05, 0.25));
+    x.start(t); lfo.start(t); x.stop(t + len + 0.05); lfo.stop(t + len + 0.05);
+    return len;
+  },
+  /** Tractor: slow putt-putt pulses. */
+  putt(c, o, t, { n = 10, gap = 0.14 } = {}) {
+    for (let i = 0; i < n; i++) {
+      oscAt(c, o, "square", 60 + (i % 2) * 6, t + i * gap, 0.07, 0.2);
+      noiseAt(c, o, t + i * gap, 0.06, 0.12, "lowpass", 400);
+    }
+    return n * gap + 0.1;
+  },
+  /** Bicycle bell: metallic ding-ding. */
+  bell(c, o, t, { n = 2 } = {}) {
+    for (let i = 0; i < n; i++) {
+      const t0 = t + i * 0.32;
+      [[2100, 0.18], [2730, 0.1], [4200, 0.05]].forEach(([f, p]) => {
+        const x = c.createOscillator(), g = c.createGain();
+        x.type = "sine"; x.frequency.value = f;
+        g.gain.setValueAtTime(p, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.6);
+        x.connect(g).connect(o); x.start(t0); x.stop(t0 + 0.65);
+      });
+    }
+    return n * 0.32 + 0.35;
+  },
+  /** Police siren: slow rising and falling wail. */
+  wail(c, o, t, { cycles = 2, period = 1.1 } = {}) {
+    const x = c.createOscillator();
+    x.type = "triangle";
+    x.frequency.setValueAtTime(650, t);
+    for (let i = 0; i < cycles; i++) {
+      const t0 = t + i * period;
+      x.frequency.linearRampToValueAtTime(1350, t0 + period * 0.5);
+      x.frequency.linearRampToValueAtTime(650, t0 + period);
+    }
+    x.connect(env(c, o, t, cycles * period, 0.3, 0.05, 0.15));
+    x.start(t); x.stop(t + cycles * period + 0.05);
+    return cycles * period;
+  },
+  /** Ambulance: two-tone hi-lo. */
+  hilo(c, o, t, { n = 4, len = 0.42 } = {}) {
+    const x = c.createOscillator();
+    x.type = "square";
+    for (let i = 0; i < n; i++) x.frequency.setValueAtTime(i % 2 ? 770 : 960, t + i * len);
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 2500;
+    x.connect(lp).connect(env(c, o, t, n * len, 0.22, 0.02, 0.08));
+    x.start(t); x.stop(t + n * len + 0.05);
+    return n * len;
+  },
+  /** Fire truck: fast yelp. */
+  yelp(c, o, t, { n = 6, len = 0.26 } = {}) {
+    const x = c.createOscillator();
+    x.type = "sawtooth";
+    for (let i = 0; i < n; i++) {
+      x.frequency.setValueAtTime(700, t + i * len);
+      x.frequency.exponentialRampToValueAtTime(1500, t + (i + 1) * len - 0.01);
+    }
+    const lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 2200;
+    x.connect(lp).connect(env(c, o, t, n * len, 0.3, 0.02, 0.08));
+    x.start(t); x.stop(t + n * len + 0.05);
+    return n * len;
+  },
+  /** Steam train: "tu - tuuu" whistle, then chugs. */
+  whistle(c, o, t) {
+    const blow = (t0, len) => [700, 880, 1050].forEach((f, i) => {
+      const x = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain();
+      x.type = "sine"; x.frequency.value = f;
+      vib.frequency.value = 6; vg.gain.value = 6;
+      vib.connect(vg).connect(x.frequency);
+      x.connect(env(c, o, t0, len, [0.12, 0.1, 0.06][i], 0.04, 0.12));
+      x.start(t0); vib.start(t0); x.stop(t0 + len + 0.05); vib.stop(t0 + len + 0.05);
+    });
+    blow(t, 0.3);
+    blow(t + 0.42, 0.9);
+    for (let i = 0; i < 6; i++) noiseAt(c, o, t + 1.45 + i * 0.18, 0.1, 0.25, "bandpass", 500, 1.2);
+    return 1.45 + 6 * 0.18 + 0.1;
+  },
+  /** Fast train passing by. */
+  whoosh(c, o, t, { len = 1.6, from = 300, to = 3000, peak = 0.35 } = {}) {
+    const f = noiseAt(c, o, t, len, peak, "bandpass", from, 1.5);
+    f.frequency.exponentialRampToValueAtTime(to, t + len * 0.5);
+    f.frequency.exponentialRampToValueAtTime(from, t + len);
+    return len;
+  },
+  /** Subway: clickety-clack over the rails. */
+  clack(c, o, t, { n = 8 } = {}) {
+    for (let i = 0; i < n; i++) {
+      const t0 = t + i * 0.2 + (i % 2) * 0.06;
+      noiseAt(c, o, t0, 0.05, 0.35, "highpass", 1500);
+      oscAt(c, o, "square", 180, t0, 0.04, 0.08);
+    }
+    noiseAt(c, o, t, n * 0.2, 0.08, "lowpass", 300);
+    return n * 0.2 + 0.1;
+  },
+  /** Cable car: gentle swinging hum, then a ding. */
+  swing(c, o, t) {
+    const x = c.createOscillator();
+    x.type = "sine";
+    x.frequency.setValueAtTime(330, t);
+    x.frequency.linearRampToValueAtTime(392, t + 0.5);
+    x.frequency.linearRampToValueAtTime(330, t + 1);
+    x.frequency.linearRampToValueAtTime(392, t + 1.5);
+    x.connect(env(c, o, t, 1.6, 0.15, 0.1, 0.3));
+    x.start(t); x.stop(t + 1.65);
+    VSOUND.bell(c, o, t + 1.6, { n: 1 });
+    return 2.1;
+  },
+  /** Jet airplane roar. */
+  jet(c, o, t) {
+    const f = noiseAt(c, o, t, 2, 0.45, "lowpass", 200, 0.7);
+    f.frequency.exponentialRampToValueAtTime(2500, t + 1.2);
+    f.frequency.exponentialRampToValueAtTime(600, t + 2);
+    return 2;
+  },
+  /** Helicopter rotor: fast low thumps. */
+  chop(c, o, t, { n = 14, gap = 0.11 } = {}) {
+    for (let i = 0; i < n; i++) noiseAt(c, o, t + i * gap, 0.07, 1.4, "lowpass", 350);
+    return n * gap + 0.1;
+  },
+  /** Rocket launch rumble. */
+  rocket(c, o, t) {
+    const f = noiseAt(c, o, t, 2.2, 0.5, "lowpass", 120, 0.8);
+    f.frequency.exponentialRampToValueAtTime(1800, t + 2);
+    return 2.2;
+  },
+  /** Sailboat: waves swishing. */
+  swish(c, o, t) {
+    for (let i = 0; i < 3; i++) {
+      const t0 = t + i * 0.55;
+      const f = noiseAt(c, o, t0, 0.6, 0.25, "bandpass", 500, 0.8);
+      f.frequency.exponentialRampToValueAtTime(1500, t0 + 0.3);
+      f.frequency.exponentialRampToValueAtTime(400, t0 + 0.6);
+    }
+    return 1.75;
+  },
+  /** Canoe paddles splashing. */
+  splash(c, o, t) {
+    for (let i = 0; i < 3; i++) {
+      noiseAt(c, o, t + i * 0.45, 0.25, 0.35, "highpass", 1200);
+      noiseAt(c, o, t + i * 0.45, 0.3, 0.2, "lowpass", 500);
+    }
+    return 1.4;
+  },
+};
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const rand = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function animate(el, cls) {
+  el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+}
+
+function confetti() {
+  const bits = ["🎉", "⭐", "🎈", "✨", "🌟", "💖"];
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement("div");
+    s.className = "confetti";
+    s.textContent = bits[rand(bits.length)];
+    s.style.left = rand(100) + "vw";
+    s.style.animationDelay = (Math.random() * 0.4) + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 2200);
+  }
+}
+
+function addStar() {
+  updateProgress(p => { p.stars++; });
+  $("starCount").textContent = profile ? profile.stars : 0;
+  animate($("starCount").parentElement, "bounce");
+}
+
+function praise(extraVi = "", extraEn = "", onDone) {
+  const i = rand(PRAISE.length);
+  const [vi, en] = PRAISE[i];
+  sfx.win(); confetti(); addStar();
+  say([{ vi, en, key: `praise.${i}` }, { vi: extraVi, en: extraEn }], onDone);
+}
+
+/** Read a question aloud and make its 🔊 button pulse while talking. */
+function askQuestion(btnId, vi, en, key) {
+  const btn = $(btnId);
+  speak(vi, en, () => btn.classList.remove("talking"), key);
+  btn.classList.add("talking");   // after speak(), which clears old pulses
+}
+
+/**
+ * Go to the next round after the praise finishes speaking (or after maxWait
+ * as a safety net), but only once, and only if the child is still on screen.
+ */
+let roundToken = 0;
+function nextRoundAfterPraise(screen, startRound, extraVi, extraEn) {
+  const token = ++roundToken;
+  const next = () => {
+    if (token !== roundToken || current !== screen) return;
+    roundToken++;
+    startRound();
+  };
+  praise(extraVi, extraEn, () => setTimeout(next, 600));
+  setTimeout(next, 9000);
+}
+
+/* =========================================================
+   PROFILES — each child has a name, avatar and own progress
+   Stored in localStorage "profiles"; coloring paint uses keys
+   "cb-paint-<profileId>-<pictureId>".
+   ========================================================= */
+const AVATARS = ["🐼", "🐰", "🦊", "🐯", "🐨", "🦄", "🐵", "🐧", "🐻", "🐥"];
+let profiles = store.get("profiles", []);
+profiles.forEach(p => { p.stats.vehicles = p.stats.vehicles || []; });   // profiles made before Vehicles existed
+let profile = profiles.find(p => p.id === store.get("currentProfile", "")) || null;
+let manageMode = false;
+let formEditing = null;
+let formAvatar = AVATARS[0];
+
+function saveProfiles() { store.set("profiles", profiles); }
+
+/** Change the current child's progress and save it. */
+function updateProgress(fn) {
+  if (!profile) return;
+  fn(profile);
+  saveProfiles();
+}
+
+function createProfile(name, avatar) {
+  const p = {
+    id: "p" + Date.now().toString(36),
+    name, avatar, stars: 0, countStreak: 0,
+    stats: { animals: [], vehicles: [], count: 0, colors: 0, pictures: [] },
+  };
+  // The very first child inherits progress made before profiles existed.
+  if (!profiles.length) {
+    p.stars = store.get("stars", 0);
+    try {
+      PICTURES.forEach(pic => {
+        const old = localStorage.getItem("cb-paint-" + pic.id);
+        if (old) { localStorage.setItem(`cb-paint-${p.id}-${pic.id}`, old); localStorage.removeItem("cb-paint-" + pic.id); }
+      });
+      localStorage.removeItem("stars");
+    } catch {}
+  }
+  profiles.push(p);
+  saveProfiles();
+  return p;
+}
+
+function deleteProfile(p) {
+  try { PICTURES.forEach(pic => localStorage.removeItem(`cb-paint-${p.id}-${pic.id}`)); } catch {}
+  profiles = profiles.filter(x => x !== p);
+  saveProfiles();
+  if (profile === p) { profile = null; store.set("currentProfile", ""); }
+  renderChip();
+}
+
+function selectProfile(p) {
+  profile = p;
+  store.set("currentProfile", p.id);
+  renderChip();
+  go("home");
+  speak(`Chào ${p.name}!`, `Hi ${p.name}!`, undefined, `hello.${p.id}`);
+}
+
+function renderChip() {
+  $("profileChip").classList.toggle("hide", !profile);
+  $("starCount").textContent = profile ? profile.stars : 0;
+  if (!profile) return;
+  $("chipAvatar").textContent = profile.avatar;
+  $("chipName").textContent = profile.name;
+}
+
+function showProfiles() {
+  const list = $("profileList");
+  list.innerHTML = "";
+  $("manageBtn").classList.toggle("on", manageMode);
+  profiles.forEach(p => {
+    const c = document.createElement("div");
+    c.className = "profile-card" + (manageMode ? " editing" : "");
+    c.setAttribute("role", "button");
+    const s = p.stats;
+    c.innerHTML = `<span class="av"></span><span class="nm"></span><span class="sr"></span><span class="st"></span>`;
+    c.querySelector(".av").textContent = p.avatar;
+    c.querySelector(".nm").textContent = p.name;
+    c.querySelector(".sr").textContent = `⭐ ${p.stars}`;
+    c.querySelector(".st").textContent =
+      `🐶 ${s.animals.length}/${ANIMALS.length} · 🚗 ${s.vehicles.length}/${VEHICLES.length} · 🍎 ${s.count} · 🎈 ${s.colors} · 🎨 ${s.pictures.length}/${PICTURES.length}`;
+    c.addEventListener("click", () => {
+      sfx.tap();
+      if (manageMode) openForm(p); else selectProfile(p);
+    });
+    if (manageMode) {
+      const del = document.createElement("button");
+      del.className = "round del"; del.textContent = "🗑️"; del.setAttribute("aria-label", "Xóa");
+      del.addEventListener("click", e => {
+        e.stopPropagation();
+        if (confirm(`Xóa bé "${p.name}"? Toàn bộ sao và tranh tô của bé sẽ mất.`)) { deleteProfile(p); showProfiles(); }
+      });
+      c.appendChild(del);
+    }
+    list.appendChild(c);
+  });
+  const add = document.createElement("div");
+  add.className = "profile-card add";
+  add.setAttribute("role", "button");
+  add.innerHTML = `<span class="av">➕</span><span class="nm"></span>`;
+  add.querySelector(".nm").textContent = mode === "en" ? "Add child" : "Thêm bé";
+  add.addEventListener("click", () => { sfx.tap(); openForm(null); });
+  list.appendChild(add);
+}
+
+function openForm(p) {
+  formEditing = p;
+  formAvatar = p ? p.avatar : AVATARS[profiles.length % AVATARS.length];
+  $("nameInput").value = p ? p.name : "";
+  if (p) label($("formTitle"), "Sửa thông tin bé", "Edit profile");
+  else label($("formTitle"), "Tên của bé là gì?", "What's your name?");
+  const pick = $("avatarPick");
+  pick.innerHTML = "";
+  AVATARS.forEach(a => {
+    const b = document.createElement("button");
+    b.textContent = a;
+    b.classList.toggle("on", a === formAvatar);
+    b.addEventListener("click", () => {
+      formAvatar = a; sfx.tap();
+      pick.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    });
+    pick.appendChild(b);
+  });
+  $("formCancel").classList.toggle("hide", !profiles.length);   // first child must be created
+  $("profileForm").classList.remove("hide");
+  setTimeout(() => $("nameInput").focus(), 50);
+  if (!p) speak("Tên của bé là gì?", "What's your name?");
+}
+
+function closeForm() { $("profileForm").classList.add("hide"); $("nameInput").blur(); }
+
+function saveForm() {
+  const name = $("nameInput").value.trim().replace(/\s+/g, " ");
+  if (!name) { animate($("nameInput"), "shake"); sfx.oops(); $("nameInput").focus(); return; }
+  closeForm();
+  if (formEditing) {
+    formEditing.name = name; formEditing.avatar = formAvatar;
+    saveProfiles(); renderChip(); showProfiles();
+  } else {
+    manageMode = false;
+    selectProfile(createProfile(name, formAvatar));
+  }
+}
+
+$("formSave").addEventListener("click", saveForm);
+$("formCancel").addEventListener("click", () => { sfx.tap(); closeForm(); });
+$("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") saveForm(); });
+$("manageBtn").addEventListener("click", () => { sfx.tap(); manageMode = !manageMode; showProfiles(); });
+$("profileChip").addEventListener("click", () => { sfx.tap(); go("profiles"); speak("Bé là ai?", "Who's playing?"); });
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+const TITLES = {
+  profiles:["Bé là ai?", "Who's playing?"],
+  voices:  ["Giọng bố mẹ", "Parent voice"],
+  home:    ["Bé Vui Học", "Fun Learning"],
+  animals: ["Con vật", "Animals"],
+  count:   ["Đếm số", "Counting"],
+  colors:  ["Màu sắc", "Colors"],
+  draw:    ["Vẽ tranh", "Drawing"],
+  coloring:["Tô màu", "Coloring"],
+  vehicles:["Xe cộ", "Vehicles"],
+};
+let current = "home";
+
+function go(screen) {
+  current = screen;
+  roundToken++;   // cancel any pending "next round" from the previous screen
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === screen));
+  $("backBtn").classList.toggle("hide", screen === "home" || (screen === "profiles" && !profile));
+  const [vi, en] = TITLES[screen];
+  $("title").innerHTML = "";
+  $("title").append(mode === "en" ? en : vi);
+  if (mode === "both" || screen === "home") {
+    const sm = document.createElement("small"); sm.textContent = en;
+    if (mode !== "en") $("title").append(sm);
+  }
+  stopVoice();
+  clearTimeout(vehicleTimer); stopVehicleSound();
+  if (screen !== "voices") releaseMic();
+  if (screen === "animals") startAnimals();
+  if (screen === "vehicles") startVehicles();
+  if (screen === "count") newCountRound();
+  if (screen === "colors") newColorRound();
+  if (screen === "draw") startDraw();
+  if (screen === "coloring") showGallery();
+  if (screen === "profiles") { manageMode = false; showProfiles(); }
+  if (screen === "voices") showRecorder();
+}
+
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
+  sfx.tap();
+  go(b.dataset.go);
+  // Game screens read their own question; others announce their title.
+  if (!["colors", "count"].includes(b.dataset.go)) speak(...TITLES[b.dataset.go]);
+}));
+$("backBtn").addEventListener("click", () => { sfx.tap(); go("home"); });
+
+function renderLang() {
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+}
+document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", () => {
+  mode = b.dataset.mode; store.set("lang", mode); renderLang(); sfx.tap();
+  go(current);
+}));
+
+/* =========================================================
+   GAME 1: ANIMALS — tap to hear name + sound
+   ========================================================= */
+/**
+ * A "tap to hear" board with group tabs, used by Animals and Vehicles.
+ * cfg: { groups, state: { group }, tabsId, labelId, gridId, prompt: [vi, en], play(item) }
+ */
+function startBoard(cfg) {
+  const tabs = $(cfg.tabsId);
+  tabs.innerHTML = "";
+  cfg.groups.forEach(g => {
+    const t = document.createElement("button");
+    t.className = "tab" + (g === cfg.state.group ? " on" : "");
+    t.innerHTML = `<span class="ico"></span><span class="txt"></span>`;
+    t.querySelector(".ico").textContent = g.e;
+    t.querySelector(".txt").textContent = mode === "en" ? g.en : g.vi;
+    t.addEventListener("click", () => {
+      sfx.tap();
+      cfg.state.group = g;
+      startBoard(cfg);
+      speak(g.vi, g.en);
+    });
+    tabs.appendChild(t);
+  });
+
+  label($(cfg.labelId), ...cfg.prompt);
+  const grid = $(cfg.gridId);
+  grid.innerHTML = "";
+  grid.classList.toggle("many", cfg.state.group.items.length > 8);
+  cfg.state.group.items.forEach(item => {
+    const b = document.createElement("button");
+    b.className = "animal";
+    b.textContent = item.e;
+    b.setAttribute("aria-label", item.en);
+    b.addEventListener("click", () => {
+      animate(b, "bounce");
+      label($(cfg.labelId), `${item.vi} — ${item.sVi}`, `${item.en} — ${item.sEn}`);
+      cfg.play(item);
+    });
+    grid.appendChild(b);
+  });
+}
+
+const animalBoard = {
+  groups: ANIMAL_GROUPS, state: { group: ANIMAL_GROUPS[0] },
+  tabsId: "animalTabs", labelId: "animalLabel", gridId: "animalGrid",
+  prompt: ["Chạm vào con vật nhé!", "Tap an animal!"],
+  play: a => playAnimal(a),
+};
+function startAnimals() { startBoard(animalBoard); }
+
+const vehicleBoard = {
+  groups: VEHICLE_GROUPS, state: { group: VEHICLE_GROUPS[0] },
+  tabsId: "vehicleTabs", labelId: "vehicleLabel", gridId: "vehicleGrid",
+  prompt: ["Chạm vào xe nhé!", "Tap a vehicle!"],
+  play: v => playVehicle(v),
+};
+function startVehicles() { startBoard(vehicleBoard); }
+
+let vehicleTimer = null;
+
+/** Play the vehicle's synthesized sound, then say its name. */
+function playVehicle(v) {
+  stopVoice();
+  clearTimeout(vehicleTimer);
+  if (playingAudio) { playingAudio.pause(); playingAudio.onended = null; playingAudio = null; }
+  updateProgress(p => { if (!p.stats.vehicles.includes(v.id)) p.stats.vehicles.push(v.id); });
+  const key = `vehicle.${v.id}`;
+  let dur = 0;
+  try {
+    const c = vCtx(), [recipe, opts] = v.snd;
+    dur = VSOUND[recipe](c, newVehicleBus(), c.currentTime + 0.03, opts || {});
+  } catch { dur = 0; }
+  if (!dur) { speak(`${v.vi}. ${v.sVi}!`, `${v.en}. ${v.sEn}!`, undefined, key); return; }
+  vehicleTimer = setTimeout(() => speak(v.vi, v.en, undefined, key), dur * 1000 + 200);
+}
+
+/** Play the real animal sound (if any), then say its name; otherwise the voice reads the sound. */
+function playAnimal(a) {
+  stopVoice();
+  clearTimeout(vehicleTimer); stopVehicleSound();
+  if (playingAudio) { playingAudio.pause(); playingAudio.onended = null; playingAudio = null; }
+  updateProgress(p => { if (!p.stats.animals.includes(a.id)) p.stats.animals.push(a.id); });
+  const key = `animal.${a.id}`;
+  const voiceOnly = () => speak(`${a.vi}. ${a.sVi}!`, `${a.en}. ${a.sEn}!`, undefined, key);
+  const au = a.snd && animalAudio[a.snd];
+  if (!au) { voiceOnly(); return; }
+  au.currentTime = 0;
+  au.onended = () => speak(a.vi, a.en, undefined, key);
+  playingAudio = au;
+  au.play().catch(voiceOnly);
+}
+
+/* =========================================================
+   GAME 2: COUNTING — tap each item to count, then pick number
+   ========================================================= */
+let countLocked = false;
+let lastThing = null;
+let countQuestion = ["", ""];
+
+$("countSpeak").addEventListener("click", () => {
+  animate($("countSpeak"), "bounce");
+  askQuestion("countSpeak", ...countQuestion);
+});
+
+function newCountRound() {
+  countLocked = false;
+  const streak = profile ? profile.countStreak : 0;
+  const max = streak >= 5 ? 10 : 5;               // gets harder after 5 correct (per child)
+  const n = 1 + rand(max);
+  const thing = pickFresh(THINGS, lastThing);
+  lastThing = thing;
+  countQuestion = [`Có bao nhiêu ${thing.vi}?`, `How many ${thing.en}?`, `q.count.${thing.en}`];
+  label($("countPrompt"), ...countQuestion);
+  askQuestion("countSpeak", ...countQuestion);
+
+  const area = $("countArea");
+  area.innerHTML = "";
+  let counted = 0;
+  for (let i = 0; i < n; i++) {
+    const t = document.createElement("button");
+    t.className = "thing";
+    t.textContent = thing.e;
+    t.addEventListener("click", () => {
+      if (t.classList.contains("counted")) return;
+      counted++;
+      t.classList.add("counted");
+      const badge = document.createElement("span");
+      badge.className = "num"; badge.textContent = counted;
+      t.appendChild(badge);
+      sfx.tap();
+      speak(NUM_VI[counted], NUM_EN[counted], undefined, `num.${counted}`);
+    });
+    area.appendChild(t);
+  }
+
+  const opts = new Set([n]);
+  while (opts.size < 3) opts.add(1 + rand(max));
+  const palette = ["var(--c1)", "var(--c2)", "var(--c4)"];
+  const box = $("countChoices");
+  box.innerHTML = "";
+  shuffle([...opts]).forEach((v, i) => {
+    const c = document.createElement("button");
+    c.className = "choice";
+    c.style.background = palette[i];
+    c.textContent = v;
+    c.addEventListener("click", () => {
+      if (countLocked) return;
+      if (v === n) {
+        countLocked = true;
+        updateProgress(p => { p.countStreak++; p.stats.count++; });
+        animate(c, "bounce");
+        // Next question starts only after the praise has been spoken.
+        nextRoundAfterPraise("count", newCountRound, `Có ${NUM_VI[n]} ${thing.vi}.`, `${NUM_EN[n]} ${thing.en}.`);
+      } else {
+        animate(c, "shake"); sfx.oops();
+        speak(RETRY[0], RETRY[1], undefined, "retry");
+      }
+    });
+    box.appendChild(c);
+  });
+}
+
+/* =========================================================
+   GAME 3: COLORS — find the balloon with the asked color
+   ========================================================= */
+let colorLocked = false;
+let colorQuestion = ["", ""];
+
+$("colorSpeak").addEventListener("click", () => {
+  animate($("colorSpeak"), "bounce");
+  askQuestion("colorSpeak", ...colorQuestion);
+});
+
+let lastColor = null;
+
+function newColorRound() {
+  colorLocked = false;
+  $("balloonArea").innerHTML = "";
+  if (Math.random() < 0.5) balloonRound(); else objectRound();
+}
+
+/** "Find the red balloon!" */
+function balloonRound() {
+  const target = pickFresh(GAME_COLORS, lastColor);
+  lastColor = target;
+  const picks = shuffle([target, ...shuffle(GAME_COLORS.filter(c => c !== target)).slice(0, 3)]);
+  colorQuestion = [`Tìm bóng màu ${target.vi}!`, `Find the ${target.en} balloon!`, `q.balloon.${target.en}`];
+  label($("colorPrompt"), ...colorQuestion);
+  askQuestion("colorSpeak", ...colorQuestion);
+
+  picks.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "balloon";
+    b.style.background = c.hex;
+    b.style.borderTopColor = c.hex;
+    b.setAttribute("aria-label", c.en);
+    b.addEventListener("click", () => {
+      if (colorLocked) return;
+      if (c === target) {
+        colorLocked = true;
+        updateProgress(p => { p.stats.colors++; });
+        sfx.pop(); b.classList.add("pop");
+        setTimeout(() => nextRoundAfterPraise("colors", newColorRound), 250);
+      } else {
+        animate(b, "shake"); sfx.oops();
+        say([{ vi: `Đây là màu ${c.vi}.`, en: `This is ${c.en}.`, key: `color.${c.en}` },
+             { vi: RETRY[0], en: RETRY[1], key: "retry" }]);
+      }
+    });
+    $("balloonArea").appendChild(b);
+  });
+}
+
+/** "What is yellow?" — pick the banana among things of other colors. */
+function objectRound() {
+  const colorsWithObjects = GAME_COLORS.filter(c => COLOR_OBJECTS.some(o => o.c === c.en));
+  const target = pickFresh(colorsWithObjects, lastColor);
+  lastColor = target;
+  const others = shuffle(colorsWithObjects.filter(c => c !== target)).slice(0, 3);
+  const pickObj = c => { const list = COLOR_OBJECTS.filter(o => o.c === c.en); return { o: list[rand(list.length)], c }; };
+  const choices = shuffle([target, ...others].map(pickObj));
+  colorQuestion = [`Cái gì màu ${target.vi}?`, `What is ${target.en}?`, `q.object.${target.en}`];
+  label($("colorPrompt"), ...colorQuestion);
+  askQuestion("colorSpeak", ...colorQuestion);
+
+  choices.forEach(({ o, c }) => {
+    const b = document.createElement("button");
+    b.className = "color-obj";
+    b.textContent = o.e;
+    b.setAttribute("aria-label", o.en);
+    b.addEventListener("click", () => {
+      if (colorLocked) return;
+      if (c === target) {
+        colorLocked = true;
+        updateProgress(p => { p.stats.colors++; });
+        animate(b, "bounce");
+        nextRoundAfterPraise("colors", newColorRound, `${capFirst(o.vi)} màu ${c.vi}.`, `The ${o.en} is ${c.en}.`);
+      } else {
+        animate(b, "shake"); sfx.oops();
+        say([{ vi: `${capFirst(o.vi)} màu ${c.vi}.`, en: `The ${o.en} is ${c.en}.` },
+             { vi: RETRY[0], en: RETRY[1], key: "retry" }]);
+      }
+    });
+    $("balloonArea").appendChild(b);
+  });
+}
+
+/* =========================================================
+   GAME 4: DRAWING — free drawing with big color swatches
+   ========================================================= */
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+let brush = COLORS[0].hex;
+let drawing = false, last = null, drawReady = false;
+
+function sizeCanvas() {
+  const r = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const old = drawReady ? canvas.toDataURL() : null;
+  canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  if (old) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, r.width, r.height); img.src = old; }
+}
+
+function startDraw() {
+  const pal = $("palette");
+  if (!pal.children.length) {
+    [...COLORS, { hex: "#3b2f4a", vi: "đen", en: "black" }].forEach(c => {
+      const s = document.createElement("button");
+      s.className = "swatch"; s.style.background = c.hex;
+      s.addEventListener("click", () => {
+        brush = c.hex;
+        pal.querySelectorAll(".swatch").forEach(x => x.classList.remove("on"));
+        s.classList.add("on");
+        speak(`Màu ${c.vi}`, capFirst(c.en), undefined, `color.${c.en}`);
+      });
+      pal.appendChild(s);
+    });
+    pal.firstChild.classList.add("on");
+
+    const eraser = document.createElement("button");
+    eraser.className = "round"; eraser.textContent = "🧽";
+    eraser.addEventListener("click", () => {
+      brush = "#ffffff";
+      pal.querySelectorAll(".swatch").forEach(x => x.classList.remove("on"));
+      speak("Cục tẩy", "Eraser");
+    });
+    const clear = document.createElement("button");
+    clear.className = "round"; clear.textContent = "🗑️";
+    clear.addEventListener("click", () => {
+      sfx.pop();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      speak("Vẽ tranh mới", "New picture");
+    });
+    pal.append(eraser, clear);
+  }
+  requestAnimationFrame(() => { sizeCanvas(); drawReady = true; });
+}
+
+function pos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+canvas.addEventListener("pointerdown", e => {
+  drawing = true; last = pos(e);
+  canvas.setPointerCapture(e.pointerId);
+  ctx.fillStyle = brush;
+  ctx.beginPath(); ctx.arc(last.x, last.y, 7, 0, Math.PI * 2); ctx.fill();
+});
+canvas.addEventListener("pointermove", e => {
+  if (!drawing) return;
+  const p = pos(e);
+  ctx.strokeStyle = brush;
+  ctx.lineWidth = brush === "#ffffff" ? 40 : 14;
+  ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  last = p;
+});
+["pointerup", "pointercancel", "pointerleave"].forEach(ev =>
+  canvas.addEventListener(ev, () => { drawing = false; }));
+window.addEventListener("resize", () => { if (current === "draw") sizeCanvas(); });
+
+/* =========================================================
+   GAME 5: COLORING BOOK — tap a region to fill it
+   Every element with class "r" is a fillable region (drawn back to front).
+   "ink" = solid dark details, "ln" = outline-only strokes (not tappable).
+   ========================================================= */
+const PICTURES = [
+  { id: "fish", vi: "Con cá", en: "Fish", svg: `
+    <rect class="r" x="0" y="0" width="400" height="400"/>
+    <path class="r" d="M95 200 L30 135 Q45 200 30 265 Z"/>
+    <path class="r" d="M150 135 Q195 60 255 130 Z"/>
+    <path class="r" d="M175 268 Q200 320 240 270 Z"/>
+    <ellipse class="r" cx="200" cy="200" rx="120" ry="80"/>
+    <path class="r" d="M175 127 Q200 200 175 273 L150 263 Q172 200 150 137 Z"/>
+    <path class="r" d="M235 128 Q258 200 235 272 L212 278 Q236 200 212 122 Z"/>
+    <circle class="r" cx="285" cy="180" r="17"/>
+    <circle class="ink" cx="289" cy="180" r="7"/>
+    <path class="ln" d="M302 225 Q292 236 278 228"/>
+    <circle class="r" cx="345" cy="110" r="14"/>
+    <circle class="r" cx="365" cy="65" r="20"/>
+    <circle class="r" cx="330" cy="40" r="10"/>` },
+
+  { id: "house", vi: "Ngôi nhà", en: "House", svg: `
+    <rect class="r" x="0" y="0" width="400" height="320"/>
+    <rect class="r" x="0" y="320" width="400" height="80"/>
+    <circle class="r" cx="65" cy="65" r="38"/>
+    <rect class="r" x="250" y="95" width="32" height="70"/>
+    <polygon class="r" points="70,190 200,85 330,190"/>
+    <rect class="r" x="95" y="190" width="210" height="140"/>
+    <rect class="r" x="178" y="250" width="46" height="80"/>
+    <circle class="ink" cx="214" cy="292" r="4"/>
+    <rect class="r" x="115" y="215" width="45" height="45"/>
+    <rect class="r" x="242" y="215" width="45" height="45"/>
+    <path class="ln" d="M137 215 V260 M115 237 H160 M264 215 V260 M242 237 H287"/>` },
+
+  { id: "flower", vi: "Bông hoa", en: "Flower", svg: `
+    <rect class="r" x="192" y="200" width="16" height="170"/>
+    <path class="r" d="M200 320 Q150 270 118 292 Q145 345 200 332 Z"/>
+    <path class="r" d="M200 285 Q250 235 282 257 Q255 310 200 297 Z"/>
+    <circle class="r" cx="262" cy="150" r="45"/>
+    <circle class="r" cx="231" cy="204" r="45"/>
+    <circle class="r" cx="169" cy="204" r="45"/>
+    <circle class="r" cx="138" cy="150" r="45"/>
+    <circle class="r" cx="169" cy="96" r="45"/>
+    <circle class="r" cx="231" cy="96" r="45"/>
+    <circle class="r" cx="200" cy="150" r="40"/>
+    <circle class="ink" cx="186" cy="142" r="4.5"/>
+    <circle class="ink" cx="214" cy="142" r="4.5"/>
+    <path class="ln" d="M185 162 Q200 175 215 162" style="stroke-width:4"/>
+    <polygon class="r" points="135,355 265,355 248,397 152,397"/>` },
+
+  { id: "butterfly", vi: "Con bướm", en: "Butterfly", svg: `
+    <ellipse class="r" cx="135" cy="140" rx="80" ry="58" transform="rotate(-25 135 140)"/>
+    <ellipse class="r" cx="265" cy="140" rx="80" ry="58" transform="rotate(25 265 140)"/>
+    <ellipse class="r" cx="148" cy="258" rx="58" ry="42" transform="rotate(25 148 258)"/>
+    <ellipse class="r" cx="252" cy="258" rx="58" ry="42" transform="rotate(-25 252 258)"/>
+    <circle class="r" cx="125" cy="135" r="20"/>
+    <circle class="r" cx="275" cy="135" r="20"/>
+    <circle class="r" cx="145" cy="262" r="15"/>
+    <circle class="r" cx="255" cy="262" r="15"/>
+    <ellipse class="r" cx="200" cy="205" rx="18" ry="85"/>
+    <circle class="r" cx="200" cy="105" r="24"/>
+    <path class="ln" d="M190 85 Q175 45 155 40 M210 85 Q225 45 245 40"/>
+    <circle class="ink" cx="155" cy="40" r="7"/>
+    <circle class="ink" cx="245" cy="40" r="7"/>
+    <circle class="ink" cx="192" cy="102" r="3.5"/>
+    <circle class="ink" cx="208" cy="102" r="3.5"/>
+    <path class="ln" d="M192 113 Q200 119 208 113" style="stroke-width:3"/>` },
+
+  { id: "car", vi: "Ô tô", en: "Car", svg: `
+    <rect class="r" x="0" y="310" width="400" height="90"/>
+    <path class="ln" d="M30 365 H90 M160 365 H220 M290 365 H350"/>
+    <path class="r" d="M40 280 L40 225 Q42 205 70 203 L125 200 L165 140 L282 140 L322 200 L348 205 Q368 210 368 235 L368 280 Z"/>
+    <path class="r" d="M140 200 L172 155 L218 155 L218 200 Z"/>
+    <path class="r" d="M234 155 L274 155 L302 200 L234 200 Z"/>
+    <circle class="r" cx="112" cy="282" r="36"/>
+    <circle class="r" cx="296" cy="282" r="36"/>
+    <circle class="r" cx="112" cy="282" r="14"/>
+    <circle class="r" cx="296" cy="282" r="14"/>
+    <ellipse class="r" cx="355" cy="228" rx="9" ry="12"/>` },
+
+  { id: "cat", vi: "Con mèo", en: "Cat", svg: `
+    <polygon class="r" points="105,165 115,45 195,115"/>
+    <polygon class="r" points="295,165 285,45 205,115"/>
+    <polygon class="r" points="125,130 128,75 172,112"/>
+    <polygon class="r" points="275,130 272,75 228,112"/>
+    <circle class="r" cx="200" cy="215" r="120"/>
+    <ellipse class="r" cx="155" cy="195" rx="24" ry="30"/>
+    <ellipse class="r" cx="245" cy="195" rx="24" ry="30"/>
+    <ellipse class="ink" cx="158" cy="198" rx="9" ry="17"/>
+    <ellipse class="ink" cx="248" cy="198" rx="9" ry="17"/>
+    <polygon class="r" points="186,240 214,240 200,256"/>
+    <path class="ln" d="M200 256 V268 M200 268 Q185 285 170 272 M200 268 Q215 285 230 272"/>
+    <path class="ln" d="M120 245 H60 M122 262 L65 280 M280 245 H340 M278 262 L335 280"/>` },
+
+  { id: "sun", vi: "Ông mặt trời", en: "Sun", svg: `
+    <rect class="r" x="0" y="0" width="400" height="400"/>
+    ${sunRays()}
+    <circle class="r" cx="200" cy="200" r="95"/>
+    <circle class="r" cx="150" cy="228" r="14"/>
+    <circle class="r" cx="250" cy="228" r="14"/>
+    <circle class="ink" cx="165" cy="182" r="9"/>
+    <circle class="ink" cx="235" cy="182" r="9"/>
+    <path class="ln" d="M160 238 Q200 275 240 238"/>` },
+
+  { id: "turtle", vi: "Con rùa", en: "Turtle", svg: `
+    <rect class="r" x="0" y="320" width="400" height="80"/>
+    <ellipse class="r" cx="120" cy="300" rx="22" ry="30"/>
+    <ellipse class="r" cx="270" cy="300" rx="22" ry="30"/>
+    <polygon class="r" points="72,262 38,276 72,286"/>
+    <circle class="r" cx="330" cy="240" r="38"/>
+    <path class="r" d="M70 290 Q80 130 200 130 Q320 130 330 290 Z"/>
+    <rect class="r" x="58" y="282" width="284" height="22" rx="11"/>
+    <polygon class="r" points="180,200 220,200 240,235 220,270 180,270 160,235"/>
+    <circle class="r" cx="120" cy="250" r="20"/>
+    <circle class="r" cx="280" cy="250" r="20"/>
+    <circle class="r" cx="150" cy="182" r="18"/>
+    <circle class="r" cx="250" cy="182" r="18"/>
+    <circle class="ink" cx="342" cy="230" r="5"/>
+    <path class="ln" d="M330 255 Q344 263 356 250" style="stroke-width:4"/>` },
+
+  { id: "rocket", vi: "Tên lửa", en: "Rocket", svg: `
+    <rect class="r" x="0" y="0" width="400" height="400"/>
+    <circle class="r" cx="70" cy="80" r="12"/>
+    <circle class="r" cx="330" cy="110" r="9"/>
+    <circle class="r" cx="80" cy="300" r="9"/>
+    <circle class="r" cx="320" cy="320" r="13"/>
+    <path class="r" d="M168 300 Q200 395 232 300 Z"/>
+    <polygon class="r" points="160,225 105,305 160,292"/>
+    <polygon class="r" points="240,225 295,305 240,292"/>
+    <path class="r" d="M160 300 L160 150 Q160 80 200 40 Q240 80 240 150 L240 300 Z"/>
+    <path class="r" d="M163 125 Q172 72 200 40 Q228 72 237 125 Z"/>
+    <circle class="r" cx="200" cy="185" r="24"/>
+    <rect class="r" x="160" y="250" width="80" height="16"/>` },
+
+  { id: "tree", vi: "Cây táo", en: "Apple tree", svg: `
+    <rect class="r" x="0" y="340" width="400" height="60"/>
+    <path class="r" d="M175 345 L185 225 L215 225 L225 345 Z"/>
+    <circle class="r" cx="135" cy="175" r="72"/>
+    <circle class="r" cx="265" cy="175" r="72"/>
+    <circle class="r" cx="200" cy="120" r="82"/>
+    <circle class="r" cx="120" cy="195" r="15"/>
+    <circle class="r" cx="200" cy="150" r="15"/>
+    <circle class="r" cx="280" cy="195" r="15"/>
+    <circle class="r" cx="160" cy="95" r="15"/>
+    <circle class="r" cx="245" cy="90" r="15"/>
+    <circle class="r" cx="200" cy="215" r="15"/>` },
+
+  { id: "icecream", vi: "Kem ốc quế", en: "Ice cream", svg: `
+    <polygon class="r" points="140,205 260,205 200,375"/>
+    <path class="ln" d="M158 252 L242 252 M175 300 L225 300" style="stroke-width:4"/>
+    <circle class="r" cx="200" cy="178" r="62"/>
+    <circle class="r" cx="200" cy="98" r="50"/>
+    <path class="ln" d="M200 30 Q205 12 220 6"/>
+    <circle class="r" cx="200" cy="40" r="14"/>` },
+
+  { id: "boat", vi: "Thuyền buồm", en: "Sailboat", svg: `
+    <rect class="r" x="0" y="0" width="400" height="300"/>
+    <circle class="r" cx="340" cy="60" r="30"/>
+    <rect class="r" x="195" y="60" width="10" height="215"/>
+    <polygon class="r" points="205,60 248,73 205,86"/>
+    <polygon class="r" points="190,80 190,250 90,250"/>
+    <polygon class="r" points="210,95 210,250 300,250"/>
+    <path class="r" d="M80 268 L320 268 L282 330 L118 330 Z"/>
+    <path class="r" d="M0 295 Q50 275 100 295 T200 295 T300 295 T400 295 V400 H0 Z"/>` },
+
+  { id: "pig", vi: "Con lợn", en: "Pig", svg: `
+    <polygon class="r" points="95,150 110,55 175,110"/>
+    <polygon class="r" points="305,150 290,55 225,110"/>
+    <polygon class="r" points="115,125 120,80 160,112"/>
+    <polygon class="r" points="285,125 280,80 240,112"/>
+    <ellipse class="r" cx="200" cy="215" rx="135" ry="120"/>
+    <circle class="r" cx="118" cy="255" r="20"/>
+    <circle class="r" cx="282" cy="255" r="20"/>
+    <circle class="ink" cx="155" cy="182" r="10"/>
+    <circle class="ink" cx="245" cy="182" r="10"/>
+    <ellipse class="r" cx="200" cy="245" rx="55" ry="38"/>
+    <ellipse class="ink" cx="182" cy="245" rx="8" ry="13"/>
+    <ellipse class="ink" cx="218" cy="245" rx="8" ry="13"/>
+    <path class="ln" d="M175 305 Q200 322 225 305"/>` },
+
+  { id: "elephant", vi: "Con voi", en: "Elephant", svg: `
+    <rect class="r" x="0" y="340" width="400" height="60"/>
+    <rect class="r" x="100" y="250" width="40" height="95"/>
+    <rect class="r" x="155" y="250" width="40" height="95"/>
+    <rect class="r" x="215" y="250" width="40" height="95"/>
+    <rect class="r" x="265" y="250" width="40" height="95"/>
+    <path class="ln" d="M78 200 Q55 230 64 262"/>
+    <ellipse class="r" cx="190" cy="215" rx="120" ry="85"/>
+    <path class="r" d="M335 190 C375 230 372 292 340 325 L322 310 C348 284 346 242 312 212 Z"/>
+    <circle class="r" cx="300" cy="160" r="65"/>
+    <ellipse class="r" cx="268" cy="165" rx="36" ry="50"/>
+    <path class="r" d="M322 200 Q332 222 352 222 Q338 212 334 196 Z"/>
+    <circle class="ink" cx="322" cy="145" r="7"/>` },
+
+  { id: "chick", vi: "Gà con", en: "Chick", svg: `
+    <rect class="r" x="0" y="330" width="400" height="70"/>
+    <path class="ln" d="M175 300 L170 345 M225 300 L230 345 M152 345 H188 M212 345 H248"/>
+    <ellipse class="r" cx="200" cy="245" rx="110" ry="85"/>
+    <ellipse class="r" cx="140" cy="255" rx="38" ry="26" transform="rotate(-25 140 255)"/>
+    <ellipse class="r" cx="260" cy="255" rx="38" ry="26" transform="rotate(25 260 255)"/>
+    <circle class="r" cx="200" cy="140" r="65"/>
+    <polygon class="r" points="183,153 217,153 200,178"/>
+    <circle class="ink" cx="176" cy="128" r="7"/>
+    <circle class="ink" cx="224" cy="128" r="7"/>
+    <path class="ln" d="M200 76 Q188 55 200 42 M200 76 Q214 56 228 58"/>` },
+
+  { id: "train", vi: "Tàu hỏa", en: "Train", svg: `
+    <rect class="r" x="0" y="330" width="400" height="20"/>
+    <circle class="r" cx="95" cy="68" r="22"/>
+    <circle class="r" cx="128" cy="42" r="28"/>
+    <circle class="r" cx="170" cy="26" r="20"/>
+    <rect class="r" x="80" y="95" width="36" height="75"/>
+    <rect class="r" x="70" y="84" width="56" height="18" rx="4"/>
+    <rect class="r" x="45" y="165" width="195" height="105" rx="10"/>
+    <rect class="r" x="230" y="120" width="115" height="150"/>
+    <rect class="r" x="218" y="102" width="140" height="22" rx="6"/>
+    <rect class="r" x="255" y="145" width="65" height="52" rx="6"/>
+    <circle class="r" cx="95" cy="295" r="32"/>
+    <circle class="r" cx="180" cy="295" r="32"/>
+    <circle class="r" cx="290" cy="290" r="40"/>
+    <circle class="r" cx="95" cy="295" r="10"/>
+    <circle class="r" cx="180" cy="295" r="10"/>
+    <circle class="r" cx="290" cy="290" r="13"/>` },
+
+  { id: "airplane", vi: "Máy bay", en: "Airplane", svg: `
+    <rect class="r" x="0" y="0" width="400" height="400"/>
+    <circle class="r" cx="80" cy="320" r="30"/>
+    <circle class="r" cx="118" cy="305" r="38"/>
+    <circle class="r" cx="155" cy="325" r="28"/>
+    <circle class="r" cx="290" cy="72" r="25"/>
+    <circle class="r" cx="322" cy="58" r="32"/>
+    <circle class="r" cx="355" cy="74" r="24"/>
+    <polygon class="r" points="62,200 40,110 105,190"/>
+    <polygon class="r" points="200,190 250,118 285,122 258,190"/>
+    <path class="r" d="M50 212 Q50 186 90 186 L300 186 Q360 186 378 214 Q360 240 300 240 L90 240 Q50 240 50 212 Z"/>
+    <polygon class="r" points="175,226 250,226 205,315 165,315"/>
+    <circle class="r" cx="140" cy="208" r="9"/>
+    <circle class="r" cx="170" cy="208" r="9"/>
+    <circle class="r" cx="200" cy="208" r="9"/>
+    <circle class="r" cx="230" cy="208" r="9"/>
+    <circle class="r" cx="260" cy="208" r="9"/>
+    <path class="r" d="M318 194 Q346 196 360 210 L318 210 Z"/>` },
+
+  { id: "rainbow", vi: "Cầu vồng", en: "Rainbow", svg: `
+    <rect class="r" x="0" y="0" width="400" height="330"/>
+    <rect class="r" x="0" y="330" width="400" height="70"/>
+    <circle class="r" cx="345" cy="65" r="30"/>
+    ${rainbowBands()}
+    <circle class="r" cx="45" cy="305" r="28"/>
+    <circle class="r" cx="82" cy="292" r="36"/>
+    <circle class="r" cx="118" cy="310" r="27"/>
+    <circle class="r" cx="282" cy="310" r="27"/>
+    <circle class="r" cx="318" cy="292" r="36"/>
+    <circle class="r" cx="355" cy="305" r="28"/>` },
+
+  { id: "castle", vi: "Lâu đài", en: "Castle", svg: `
+    <rect class="r" x="0" y="0" width="400" height="330"/>
+    <rect class="r" x="0" y="330" width="400" height="70"/>
+    <path class="ln" d="M95 72 V38 M305 72 V38" style="stroke-width:4"/>
+    <polygon class="r" points="95,38 128,49 95,60"/>
+    <polygon class="r" points="305,38 338,49 305,60"/>
+    <rect class="r" x="120" y="170" width="30" height="24"/>
+    <rect class="r" x="165" y="170" width="30" height="24"/>
+    <rect class="r" x="205" y="170" width="30" height="24"/>
+    <rect class="r" x="250" y="170" width="30" height="24"/>
+    <rect class="r" x="120" y="190" width="160" height="140"/>
+    <rect class="r" x="60" y="150" width="70" height="180"/>
+    <rect class="r" x="270" y="150" width="70" height="180"/>
+    <polygon class="r" points="50,152 95,70 140,152"/>
+    <polygon class="r" points="260,152 305,70 350,152"/>
+    <path class="r" d="M175 330 L175 272 Q200 240 225 272 L225 330 Z"/>
+    <rect class="r" x="82" y="190" width="26" height="38" rx="13"/>
+    <rect class="r" x="292" y="190" width="26" height="38" rx="13"/>
+    <circle class="r" cx="200" cy="222" r="15"/>` },
+
+  { id: "umbrella", vi: "Cái ô", en: "Umbrella", svg: `
+    <rect class="r" x="0" y="0" width="400" height="400"/>
+    ${rainDrops()}
+    <path class="ln" d="M200 200 V325 Q200 352 176 352 Q155 352 155 332" style="stroke-width:9"/>
+    <path class="r" d="M200 110 Q165 110 130 132.5 Q95 155 60 200 Q95 170 130 200 Q145 135 200 110 Z"/>
+    <path class="r" d="M200 110 Q145 135 130 200 Q165 170 200 200 Z"/>
+    <path class="r" d="M200 110 L200 200 Q235 170 270 200 Q255 135 200 110 Z"/>
+    <path class="r" d="M200 110 Q255 135 270 200 Q305 170 340 200 Q305 155 270 132.5 Q235 110 200 110 Z"/>
+    <circle class="r" cx="200" cy="102" r="9"/>` },
+];
+
+/** Rainbow: 5 half-ring bands around (200, 300), for the "rainbow" picture. */
+function rainbowBands() {
+  let out = "";
+  for (let i = 0; i < 5; i++) {
+    const R = 180 - i * 25, r = R - 25;
+    out += `<path class="r" d="M ${200 - R} 300 A ${R} ${R} 0 0 1 ${200 + R} 300 L ${200 + r} 300 A ${r} ${r} 0 0 0 ${200 - r} 300 Z"/>`;
+  }
+  return out;
+}
+
+/** Teardrop raindrops around the umbrella. */
+function rainDrops() {
+  return [[30, 80], [370, 70], [25, 250], [375, 240], [70, 330], [335, 335], [110, 40], [290, 30]]
+    .map(([x, y]) => `<path class="r" d="M${x} ${y} C${x + 10} ${y + 14} ${x + 10} ${y + 24} ${x} ${y + 24} C${x - 10} ${y + 24} ${x - 10} ${y + 14} ${x} ${y} Z"/>`)
+    .join("");
+}
+
+/** 8 sun rays as triangles around the center, for the "sun" picture. */
+function sunRays() {
+  const pt = (r, a) => `${(200 + r * Math.cos(a)).toFixed(1)},${(200 + r * Math.sin(a)).toFixed(1)}`;
+  let out = "";
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4;
+    out += `<polygon class="r" points="${pt(100, a - 0.2)} ${pt(172, a)} ${pt(100, a + 0.2)}"/>`;
+  }
+  return out;
+}
+
+const CB_COLORS = [...COLORS, { hex: "#8b5a2b", vi: "nâu", en: "brown" }, { hex: "#9aa3ad", vi: "xám", en: "gray" }];
+const CB_BRUSH = 11;          // crayon width, in picture units (picture is 400×400)
+const CB_PEN = 4;             // thin pencil width, for small details
+const CB_MAX_PX = 1000;       // cap paint-canvas resolution to save memory
+let cbColor = CB_COLORS[0].hex;   // null = eraser
+let cbTool = "brush";             // "brush" (crayon) | "pen" (thin pencil) | "fill" (tap to fill); brush & pen stay inside lines
+let cbPic = null;
+let cbView = null;                // { canvas, ctx, regions, clipIn, clipOut, touched, celebrated }
+let cbStroke = null;
+
+const paintKey = id => `cb-paint-${profile ? profile.id : "guest"}-${id}`;
+
+/** Remember that the current child finished a picture. */
+function markPictureDone(id) {
+  updateProgress(p => { if (!p.stats.pictures.includes(id)) p.stats.pictures.push(id); });
+}
+function loadPaint(id) { try { return localStorage.getItem(paintKey(id)); } catch { return null; } }
+function savePaint() {
+  if (!cbPic || !cbView) return;
+  try { localStorage.setItem(paintKey(cbPic.id), cbView.canvas.toDataURL("image/png")); } catch {}
+}
+function clearPaint(id) { try { localStorage.removeItem(paintKey(id)); } catch {} }
+
+/** Build the outline <svg> for a picture (regions are transparent; paint lives on a canvas below). */
+function pictureSvg(pic) {
+  const holder = document.createElement("div");
+  holder.innerHTML = `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${pic.svg}</svg>`;
+  return holder.firstElementChild;
+}
+
+/** Convert an SVG shape element into a canvas Path2D (in 0–400 picture units). */
+function toPath2D(el) {
+  const p = new Path2D();
+  const n = a => parseFloat(el.getAttribute(a)) || 0;
+  switch (el.tagName.toLowerCase()) {
+    case "path":    p.addPath(new Path2D(el.getAttribute("d"))); break;
+    case "polygon": p.addPath(new Path2D("M" + el.getAttribute("points").trim() + "Z")); break;
+    case "rect":    p.rect(n("x"), n("y"), n("width"), n("height")); break;
+    case "circle":  p.arc(n("cx"), n("cy"), n("r"), 0, Math.PI * 2); break;
+    case "ellipse": p.ellipse(n("cx"), n("cy"), n("rx"), n("ry"), 0, 0, Math.PI * 2); break;
+  }
+  const m = (el.getAttribute("transform") || "").match(/rotate\(([-\d.]+)[\s,]+([-\d.]+)[\s,]+([-\d.]+)\)/);
+  if (!m) return p;
+  const [a, cx, cy] = m.slice(1).map(Number);
+  const out = new Path2D();
+  out.addPath(p, new DOMMatrix().translate(cx, cy).rotate(a).translate(-cx, -cy));
+  return out;
+}
+
+/**
+ * Clip the canvas to the *visible* part of region i: inside region i,
+ * and outside every region drawn on top of it (later in the SVG).
+ */
+function clipToRegion(ctx, i) {
+  ctx.clip(cbView.clipIn[i]);
+  for (let j = i + 1; j < cbView.clipOut.length; j++) ctx.clip(cbView.clipOut[j], "evenodd");
+}
+
+function paintScale() { return cbView.canvas.width / 400; }
+
+/** Draw a crayon segment a→b, kept inside region i. */
+function crayon(i, a, b) {
+  const { ctx } = cbView, s = paintScale();
+  ctx.save();
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  clipToRegion(ctx, i);
+  ctx.globalCompositeOperation = cbColor ? "source-over" : "destination-out";
+  ctx.strokeStyle = cbColor || "#000";
+  const width = cbTool === "pen" ? CB_PEN : CB_BRUSH;
+  ctx.lineWidth = cbColor ? width : width * 1.6;
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + 0.01, b.y); ctx.stroke();
+  ctx.restore();
+}
+
+/** Fill (or erase) the whole visible part of region i. */
+function fillRegion(i, color) {
+  const { ctx } = cbView, s = paintScale();
+  ctx.save();
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  clipToRegion(ctx, i);
+  if (color) { ctx.fillStyle = color; ctx.fillRect(0, 0, 400, 400); }
+  else ctx.clearRect(0, 0, 400, 400);
+  ctx.restore();
+}
+
+/** Stack a saved-paint image under the outline svg (used for thumbnails and the stage). */
+function artBox(pic) {
+  const box = document.createElement("div");
+  box.className = "cb-art";
+  const saved = loadPaint(pic.id);
+  if (saved) { const img = new Image(); img.src = saved; img.alt = ""; box.appendChild(img); }
+  box.appendChild(pictureSvg(pic));
+  return box;
+}
+
+function showGallery() {
+  savePaint();
+  cbView = null;
+  $("cbView").classList.add("hide");
+  const gal = $("cbGallery");
+  gal.classList.remove("hide");
+  gal.innerHTML = "";
+  PICTURES.forEach(pic => {
+    const b = document.createElement("button");
+    b.className = "cb-thumb";
+    b.appendChild(artBox(pic));
+    const name = document.createElement("span");
+    name.textContent = mode === "en" ? pic.en : pic.vi;
+    b.appendChild(name);
+    b.addEventListener("click", () => { sfx.tap(); openPicture(pic); });
+    gal.appendChild(b);
+  });
+}
+
+function roundBtn(icon, label, onClick) {
+  const b = document.createElement("button");
+  b.className = "round"; b.textContent = icon; b.setAttribute("aria-label", label);
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function buildCbPalette() {
+  const pal = $("cbPalette");
+  if (pal.children.length) return;
+
+  const brushBtn = roundBtn("🖍️", "Crayon", () => setTool("brush"));
+  const penBtn   = roundBtn("✏️", "Pencil", () => setTool("pen"));
+  const fillBtn  = roundBtn("🪣", "Fill", () => setTool("fill"));
+  brushBtn.id = "cbBrush"; penBtn.id = "cbPen"; fillBtn.id = "cbFill";
+  pal.append(brushBtn, penBtn, fillBtn);
+
+  const pick = (hex, btn) => {
+    cbColor = hex;
+    pal.querySelectorAll(".swatch, #cbEraser").forEach(x => x.classList.remove("on"));
+    btn.classList.add("on");
+  };
+  CB_COLORS.forEach((c, i) => {
+    const s = document.createElement("button");
+    s.className = "swatch" + (i === 0 ? " on" : "");
+    s.style.background = c.hex;
+    s.addEventListener("click", () => { pick(c.hex, s); speak(`Màu ${c.vi}`, capFirst(c.en), undefined, `color.${c.en}`); });
+    pal.appendChild(s);
+  });
+  const eraser = roundBtn("🧽", "Eraser", () => { pick(null, eraser); speak("Cục tẩy", "Eraser"); });
+  eraser.id = "cbEraser";
+  const reset = roundBtn("🔄", "Start over", () => {
+    if (!cbPic) return;
+    sfx.pop(); clearPaint(cbPic.id); openPicture(cbPic);
+  });
+  const done = roundBtn("✅", "Done", () => { if (cbPic) { markPictureDone(cbPic.id); praise("Bức tranh đẹp quá!", "What a beautiful picture!"); } });
+  const gallery = roundBtn("🖼️", "Pictures", () => { sfx.tap(); showGallery(); speak("Chọn tranh", "Pick a picture"); });
+  pal.append(eraser, reset, done, gallery);
+  setTool(cbTool, true);
+}
+
+function setTool(tool, silent) {
+  cbTool = tool;
+  $("cbBrush").classList.toggle("on", tool === "brush");
+  $("cbPen").classList.toggle("on", tool === "pen");
+  $("cbFill").classList.toggle("on", tool === "fill");
+  if (!silent) {
+    sfx.tap();
+    const names = { brush: ["Bút màu", "Crayon"], pen: ["Bút chì", "Pencil"], fill: ["Đổ màu", "Fill"] };
+    speak(...names[tool]);
+  }
+}
+
+/** Size the square art box to the stage, keeping existing paint. */
+function layoutStage() {
+  if (!cbView) return;
+  const stage = $("cbStage"), box = cbView.box;
+  const size = Math.floor(Math.min(stage.clientWidth, stage.clientHeight) - 16);
+  if (size <= 0) return;
+  box.style.width = box.style.height = size + "px";
+  const px = Math.min(CB_MAX_PX, Math.round(size * (window.devicePixelRatio || 1)));
+  const c = cbView.canvas;
+  if (c.width === px) return;
+  let old = null;
+  if (c.width) { old = document.createElement("canvas"); old.width = c.width; old.height = c.height; old.getContext("2d").drawImage(c, 0, 0); }
+  c.width = c.height = px;
+  if (old) cbView.ctx.drawImage(old, 0, 0, px, px);
+}
+
+function openPicture(pic) {
+  if (cbView && cbPic && cbPic !== pic) savePaint();
+  cbPic = pic;
+  buildCbPalette();
+  $("cbGallery").classList.add("hide");
+  $("cbView").classList.remove("hide");
+
+  const stage = $("cbStage");
+  stage.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "cb-art";
+  const canvas = document.createElement("canvas");
+  const svg = pictureSvg(pic);
+  box.append(canvas, svg);
+  stage.appendChild(box);
+
+  const regions = [...svg.querySelectorAll(".r")];
+  const clipIn = regions.map(toPath2D);
+  const clipOut = clipIn.map(p => { const o = new Path2D(); o.rect(-50, -50, 500, 500); o.addPath(p); return o; });
+  cbView = { box, canvas, ctx: canvas.getContext("2d"), regions, clipIn, clipOut, touched: new Set(), celebrated: false };
+  layoutStage();
+
+  const saved = loadPaint(pic.id);
+  if (saved) {
+    const img = new Image();
+    const view = cbView;
+    img.onload = () => { if (cbView === view) view.ctx.drawImage(img, 0, 0, view.canvas.width, view.canvas.height); };
+    img.src = saved;
+  }
+
+  const toPicture = e => {
+    const r = box.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * 400 / r.width, y: (e.clientY - r.top) * 400 / r.height };
+  };
+  const markTouched = i => {
+    if (!cbColor) { cbView.touched.delete(i); cbView.celebrated = false; return; }
+    cbView.touched.add(i);
+    if (!cbView.celebrated && cbView.touched.size === regions.length) {
+      cbView.celebrated = true;
+      markPictureDone(pic.id);
+      praise("Bức tranh đẹp quá!", "What a beautiful picture!");
+    }
+  };
+
+  svg.addEventListener("pointerdown", e => {
+    const target = e.target.closest(".r");
+    if (!target) return;
+    const i = regions.indexOf(target);
+    e.preventDefault();
+    if (cbTool === "fill") {
+      fillRegion(i, cbColor); sfx.pop(); savePaint(); markTouched(i);
+      return;
+    }
+    svg.setPointerCapture(e.pointerId);
+    const p = toPicture(e);
+    cbStroke = { i, last: p };
+    crayon(i, p, p);
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!cbStroke) return;
+    const p = toPicture(e);
+    crayon(cbStroke.i, cbStroke.last, p);
+    cbStroke.last = p;
+  });
+  const endStroke = () => {
+    if (!cbStroke) return;
+    markTouched(cbStroke.i);
+    cbStroke = null;
+    savePaint();
+  };
+  svg.addEventListener("pointerup", endStroke);
+  svg.addEventListener("pointercancel", endStroke);
+
+  speak(`Tô màu ${pic.vi.toLowerCase()}`, `Let's color the ${pic.en.toLowerCase()}`);
+}
+
+window.addEventListener("resize", () => { if (current === "coloring") layoutStage(); });
+
+/* =========================================================
+   PARENT VOICE — record your own voice for phrases the app says.
+   Recordings are shared by the whole family (not per child).
+   ========================================================= */
+const REC_MAX_MS = 8000;
+let recGroup = "phrases";
+let recLang = "vi";
+let micStream = null;
+let recorder = null;
+let recKey = null;
+let recStopTimer = null;
+
+/** Every phrase parents can record, grouped into tabs. Text = what the app would say. */
+function voiceCatalog() {
+  const colorNames = [];
+  [...GAME_COLORS, ...CB_COLORS, { hex: "#3b2f4a", vi: "đen", en: "black" }].forEach(c => {
+    if (!colorNames.some(x => x.en === c.en)) colorNames.push(c);
+  });
+  return [
+    { id: "phrases", e: "💬", vi: "Lời chào & khen", en: "Praise", items: [
+      ...profiles.map(p => ({ key: `hello.${p.id}`, e: p.avatar, vi: `Chào ${p.name}!`, en: `Hi ${p.name}!` })),
+      ...PRAISE.map(([vi, en], i) => ({ key: `praise.${i}`, e: "🌟", vi, en })),
+      { key: "retry", e: "🔁", vi: RETRY[0], en: RETRY[1] },
+    ]},
+    { id: "animals", e: "🐶", vi: "Con vật", en: "Animals", items: ANIMALS.map(a => ({
+      key: `animal.${a.id}`, e: a.e,
+      // Animals with a real recording only need their name; others need the sound too.
+      vi: a.snd ? a.vi : `${a.vi}. ${a.sVi}!`, en: a.snd ? a.en : `${a.en}. ${a.sEn}!`,
+    }))},
+    { id: "vehicles", e: "🚗", vi: "Xe cộ", en: "Vehicles", items: VEHICLES.map(v => ({
+      key: `vehicle.${v.id}`, e: v.e, vi: v.vi, en: v.en,
+    }))},
+    { id: "count", e: "🍎", vi: "Đếm số", en: "Counting", items: [
+      ...NUM_VI.slice(1).map((vi, i) => ({ key: `num.${i + 1}`, num: i + 1, vi: capFirst(vi), en: capFirst(NUM_EN[i + 1]) })),
+      ...THINGS.map(t => ({ key: `q.count.${t.en}`, e: t.e, vi: `Có bao nhiêu ${t.vi}?`, en: `How many ${t.en}?` })),
+    ]},
+    { id: "colors", e: "🎨", vi: "Màu sắc", en: "Colors", items: [
+      ...colorNames.map(c => ({ key: `color.${c.en}`, swatch: c.hex, vi: `Màu ${c.vi}`, en: capFirst(c.en) })),
+      ...GAME_COLORS.map(c => ({ key: `q.balloon.${c.en}`, e: "🎈", vi: `Tìm bóng màu ${c.vi}!`, en: `Find the ${c.en} balloon!` })),
+      ...GAME_COLORS.map(c => ({ key: `q.object.${c.en}`, e: "❓", vi: `Cái gì màu ${c.vi}?`, en: `What is ${c.en}?` })),
+    ]},
+  ];
+}
+
+function showRecorder() {
+  const catalog = voiceCatalog();
+  const group = catalog.find(g => g.id === recGroup) || catalog[0];
+
+  const tabs = $("recTabs");
+  tabs.innerHTML = "";
+  catalog.forEach(g => {
+    const done = g.items.filter(it => voiceURLs.has(voiceId(it.key, recLang))).length;
+    const t = document.createElement("button");
+    t.className = "tab" + (g === group ? " on" : "");
+    t.innerHTML = `<span class="ico"></span><span class="txt"></span>`;
+    t.querySelector(".ico").textContent = g.e;
+    t.querySelector(".txt").textContent = `${g.vi} ${done}/${g.items.length}`;
+    t.addEventListener("click", () => { sfx.tap(); recGroup = g.id; stopRecording(true); showRecorder(); $("recList").scrollTop = 0; });
+    tabs.appendChild(t);
+  });
+  document.querySelectorAll("#recLang button").forEach(b => b.classList.toggle("on", b.dataset.l === recLang));
+
+  const list = $("recList");
+  const scroll = list.scrollTop;
+  list.innerHTML = "";
+  group.items.forEach(item => list.appendChild(recRow(item)));
+  list.scrollTop = scroll;
+}
+
+function recRow(item) {
+  const id = voiceId(item.key, recLang);
+  const has = voiceURLs.has(id);
+  const isRec = recKey === id;
+  const row = document.createElement("div");
+  row.className = "rec-row" + (has ? " has" : "") + (isRec ? " recording" : "");
+
+  const icon = document.createElement("span");
+  icon.className = "ri" + (item.swatch ? " sw" : "");
+  if (item.swatch) icon.style.background = item.swatch;
+  else icon.textContent = item.num || item.e || "";
+
+  const text = document.createElement("div");
+  text.className = "rt";
+  text.innerHTML = "<b></b><small></small>";
+  text.querySelector("b").textContent = item[recLang];
+  text.querySelector("small").textContent = isRec ? "🔴 Đang thu… đọc to nhé!" : has ? "✓ Giọng bố mẹ" : "Giọng máy";
+  text.addEventListener("click", () => previewPhrase(item));
+
+  const recBtn = document.createElement("button");
+  recBtn.className = "round rec";
+  recBtn.textContent = isRec ? "⏹️" : "🎙️";
+  recBtn.setAttribute("aria-label", isRec ? "Dừng thu" : "Thu âm");
+  recBtn.addEventListener("click", () => { if (isRec) stopRecording(); else startRecording(item); });
+
+  const delBtn = document.createElement("button");
+  delBtn.className = "round";
+  delBtn.textContent = "🗑️";
+  delBtn.setAttribute("aria-label", "Xóa bản thu");
+  delBtn.disabled = !has || isRec;
+  delBtn.addEventListener("click", async () => {
+    if (!confirm(`Xóa bản thu "${item[recLang]}"? App sẽ dùng lại giọng máy.`)) return;
+    await deleteVoice(id); showRecorder();
+  });
+
+  row.append(icon, text, recBtn, delBtn);
+  return row;
+}
+
+/** Play the phrase as the child will hear it: parent recording if any, else computer voice. */
+function previewPhrase(item) {
+  stopVoice();
+  const url = voiceURLs.get(voiceId(item.key, recLang));
+  if (!url) { ttsSegment(item[recLang], recLang, () => {}); return; }
+  const a = new Audio(url);
+  voiceAudio = a;
+  a.play().catch(() => {});
+}
+
+async function startRecording(item) {
+  stopRecording(true);
+  stopVoice();
+  if (!voiceDB) { alert("Trình duyệt này không cho lưu bản thu (cần bật bộ nhớ trang web)."); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    alert("Trình duyệt này không hỗ trợ thu âm. Hãy thử Chrome hoặc Safari mới.");
+    return;
+  }
+  try {
+    micStream = micStream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch {
+    alert("Chưa mở được micro. Hãy cho phép trang dùng micro rồi thử lại.");
+    return;
+  }
+  const lang = recLang;
+  const id = voiceId(item.key, lang);
+  const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"]
+    .find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+  const chunks = [];
+  const rec = new MediaRecorder(micStream, type ? { mimeType: type } : undefined);
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = async () => {
+    clearTimeout(recStopTimer);
+    if (recorder === rec) { recorder = null; recKey = null; }
+    if (!rec.discard && chunks.length) {
+      try {
+        await saveVoice(id, new Blob(chunks, { type: rec.mimeType || type || "audio/webm" }));
+        sfx.win();
+        const a = new Audio(voiceURLs.get(id));   // play it back so parents can check
+        voiceAudio = a;
+        a.play().catch(() => {});
+      } catch { alert("Không lưu được bản thu. Bộ nhớ trình duyệt có thể đã đầy."); }
+    }
+    if (current === "voices") showRecorder();
+  };
+  recorder = rec;
+  recKey = id;
+  rec.start();
+  recStopTimer = setTimeout(() => stopRecording(), REC_MAX_MS);
+  showRecorder();
+}
+
+/** Stop recording; discard = throw the recording away instead of saving it. */
+function stopRecording(discard) {
+  if (recorder && recorder.state !== "inactive") {
+    recorder.discard = !!discard;
+    recorder.stop();
+  }
+}
+
+/** Stop recording and turn the microphone off (hides the browser's mic indicator). */
+function releaseMic() {
+  stopRecording(true);
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+}
+
+document.querySelectorAll("#recLang button").forEach(b => b.addEventListener("click", () => {
+  sfx.tap(); stopRecording(true); recLang = b.dataset.l; showRecorder();
+}));
+
+/** A simple grown-ups-only check (an addition) before opening parent tools. */
+function parentGate(onPass) {
+  const a = 3 + rand(6), b = 2 + rand(7), answer = a + b;
+  label($("gateQ"), `Dành cho bố mẹ: ${a} + ${b} = ?`, `For grown-ups: ${a} + ${b} = ?`);
+  const opts = new Set([answer]);
+  while (opts.size < 4) opts.add(Math.max(1, answer - 4 + rand(9)));
+  const box = $("gateAnswers");
+  box.innerHTML = "";
+  shuffle([...opts]).forEach(v => {
+    const btn = document.createElement("button");
+    btn.textContent = v;
+    btn.addEventListener("click", () => {
+      $("gate").classList.add("hide");
+      if (v === answer) onPass(); else sfx.oops();
+    });
+    box.appendChild(btn);
+  });
+  $("gate").classList.remove("hide");
+}
+$("gateCancel").addEventListener("click", () => { sfx.tap(); $("gate").classList.add("hide"); });
+$("voicesBtn").addEventListener("click", () => { sfx.tap(); parentGate(() => go("voices")); });
+
+/* =========================================================
+   INIT
+   ========================================================= */
+document.addEventListener("contextmenu", e => e.preventDefault());
+loadVoiceRecordings();
+renderLang();
+renderChip();
+// One child: go straight to games. None or several: ask "who is playing?"
+if (profile && profiles.length === 1) go("home");
+else go("profiles");
+if (!profiles.length) openForm(null);
+</script>
+</body>
+</html>
