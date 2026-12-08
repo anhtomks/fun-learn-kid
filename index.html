@@ -1399,6 +1399,11 @@ const AVATARS = ["🐼", "🐰", "🦊", "🐯", "🐨", "🦄", "🐵", "🐧",
 let profiles = store.get("profiles", []);
 // Profiles made before some games existed get empty progress for them.
 profiles.forEach(p => {
+  p.stats = p.stats || {};
+  p.stats.animals = p.stats.animals || [];
+  p.stats.pictures = p.stats.pictures || [];
+  p.stats.count = p.stats.count || 0;
+  p.stats.colors = p.stats.colors || 0;
   p.stats.vehicles = p.stats.vehicles || [];
   p.stats.letters = p.stats.letters || [];
   p.stats.numbers = p.stats.numbers || [];
@@ -3343,5 +3348,6 @@ if (!profiles.length) openForm(null);
 <script src="games/routine.js"></script>
 <script src="games/music.js"></script>
 <script src="games/compare.js"></script>
+<script src="games/parents.js"></script>
 </body>
 </html>
