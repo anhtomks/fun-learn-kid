@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Bé Vui Học</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐣</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1074,9 +1075,33 @@ function label(el, vi, en) {
    SOUND EFFECTS (Web Audio, no files needed)
    ========================================================= */
 let actx;
+
+/**
+ * The one shared Web Audio engine, created on first use and woken up if the phone paused it.
+ * - iPhone/iPad mute Web Audio with the silent switch unless the page uses the "playback"
+ *   audio session (Safari 17+), the same as music apps.
+ * - Phones suspend ("suspended"/"interrupted") the engine after locking the screen or
+ *   switching apps; resume() brings it back (allowed once the child has touched the page).
+ */
+function audioCtx() {
+  if (!actx) {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (actx.state !== "running") actx.resume().catch(() => {});
+  return actx;
+}
+// Wake the engine on every touch/click (some browsers only allow it on touchend/click),
+// and when the child comes back to the app.
+["pointerdown", "touchend", "click", "keydown"].forEach(ev =>
+  document.addEventListener(ev, () => { if (!actx || actx.state !== "running") audioCtx(); }, { capture: true, passive: true }));
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && actx && actx.state !== "running") actx.resume().catch(() => {});
+});
+
 function tone(freqs, dur = 0.12, type = "sine") {
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx();
     freqs.forEach((f, i) => {
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = type; o.frequency.value = f;
@@ -1103,11 +1128,7 @@ const sfx = {
 let vBus = null;        // output of the vehicle sound currently playing
 let noiseBuf = null;
 
-function vCtx() {
-  actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-  if (actx.state === "suspended") actx.resume();
-  return actx;
-}
+function vCtx() { return audioCtx(); }
 function stopVehicleSound() {
   if (!vBus) return;
   const b = vBus; vBus = null;
