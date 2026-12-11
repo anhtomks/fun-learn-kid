@@ -431,11 +431,6 @@
     <span id="chipAvatar"></span><span id="chipName"></span>
   </button>
   <div class="stars">⭐ <span id="starCount">0</span></div>
-  <div class="lang" id="lang">
-    <button data-mode="vi">VI</button>
-    <button data-mode="both">VI+EN</button>
-    <button data-mode="en">EN</button>
-  </div>
 </header>
 
 <main>
@@ -1618,9 +1613,9 @@ function go(screen) {
   const [vi, en] = titleOf(screen);
   $("title").innerHTML = "";
   $("title").append(mode === "en" ? en : vi);
-  if (mode === "both" || screen === "home") {
+  if (mode === "both") {   // VI+EN: English subtitle under the Vietnamese title
     const sm = document.createElement("small"); sm.textContent = en;
-    if (mode !== "en") $("title").append(sm);
+    $("title").append(sm);
   }
   stopVoice();
   clearTimeout(vehicleTimer); stopVehicleSound();
@@ -1679,13 +1674,15 @@ function applyStaticLang() {
 }
 
 function renderLang() {
-  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
   applyStaticLang();
 }
-document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", () => {
-  mode = b.dataset.mode; store.set("lang", mode); renderLang(); sfx.tap();
+/** Change the app language ("vi" | "both" | "en"); set from the parents' corner. */
+function setMode(m) {
+  mode = m;
+  store.set("lang", mode);
+  renderLang();
   go(current);
-}));
+}
 
 /* =========================================================
    GAME 1: ANIMALS — tap to hear name + sound
@@ -2754,7 +2751,6 @@ function spotSay() {
 function closeSpot() { $("spot").classList.add("hide"); stopVoice(); }
 
 $("spotClose").addEventListener("click", () => { sfx.tap(); closeSpot(); });
-$("spot").addEventListener("click", e => { if (e.target === $("spot")) closeSpot(); });
 $("spotPrev").addEventListener("click", () => { sfx.tap(); openSpot(spotIndex - 1); });
 $("spotNext").addEventListener("click", () => { sfx.tap(); openSpot(spotIndex + 1); });
 $("spotSay").addEventListener("click", () => { animate($("spotSay"), "bounce"); spotSay(); });
@@ -3403,6 +3399,7 @@ if (!profiles.length) openForm(null);
 <script src="games/routine.js"></script>
 <script src="games/music.js"></script>
 <script src="games/compare.js"></script>
+<script src="games/screentime.js"></script>
 <script src="games/parents.js"></script>
 </body>
 </html>
