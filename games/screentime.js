@@ -22,7 +22,7 @@
     #gate { z-index: 95; }                         /* the parent gate opens on top of the lock */
     #lockModal { z-index: 90; background: rgba(32, 33, 80, .82); }
     .lock-card { align-items: center; text-align: center; gap: 10px; }
-    .lock-card .ico { font-size: 96px; line-height: 1; animation: st-sleep 2.4s ease-in-out infinite; }
+    .lock-card .ico { width: 120px; height: 120px; animation: st-sleep 2.4s ease-in-out infinite; }
     @keyframes st-sleep { 50% { transform: translateY(-8px) rotate(-6deg); } }
     .lock-card .ttl { font-size: 30px; font-weight: 800; }
     .lock-card .msg { font-size: 19px; color: var(--muted); font-weight: 600; }
@@ -37,7 +37,7 @@
   modal.id = "lockModal";
   modal.innerHTML = `
     <div class="modal-card lock-card">
-      <div class="ico">😴</div>
+      <div class="ico"></div>
       <div class="ttl" id="lockTitle"></div>
       <div class="msg" id="lockMsg"></div>
       <div class="cd" id="lockCountdown"></div>
@@ -65,6 +65,7 @@
 
   /* ---------- Lock popup ---------- */
   function renderLock() {
+    modal.querySelector(".ico").innerHTML = Mit.svg("sleepy", { hat: Mit.currentHat() });   // Mít sleeps during the break
     $("lockTitle").textContent = tr("Hết giờ chơi rồi!", "Time's up!");
     $("lockParent").textContent = tr("🔒 Dành cho bố mẹ", "🔒 For grown-ups");
     const untilTomorrow = settings.rest === -1;

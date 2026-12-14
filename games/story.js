@@ -127,6 +127,9 @@
     @keyframes st-float { 50% { transform: translateY(-22%) rotate(-6deg); } }
     .st-text { max-width: 900px; width: 100%; text-align: center; font-size: clamp(18px, 2.6vw, 26px); font-weight: 700; }
     .st-text small { display: block; font-size: .78em; color: var(--muted); font-weight: 600; margin-top: 4px; }
+    .st-text .w { border-radius: 6px; padding: 0 1px; cursor: pointer; transition: background .15s; }
+    .st-text .w.on { background: #ffe58a; color: var(--ink); }
+    .st-text .w:active { background: #c9ecff; }
     .st-nav { display: flex; align-items: center; gap: 14px; }
     .st-dots { display: flex; gap: 6px; }
     .st-dots i { width: 12px; height: 12px; border-radius: 50%; background: #e5dccb; }
@@ -213,20 +216,85 @@
     });
     sizeActors();
 
-    label($("stText"), ...pg.text);
+    renderWords(pg.text);
     $("stDots").innerHTML = story.pages.map((_, i) => `<i class="${i === page ? "on" : ""}"></i>`).join("");
     $("stPrev").disabled = page === 0;
     readPage();
   }
 
-  // Each narration gets an id. Anything that interrupts it (tapping a character, turning
+  /* ---------- Words that light up while they're read; tap a word to hear it ---------- */
+  // lines[lang] = [{ el, start, end }] — character range of every word in that language's sentence
+  const lines = {};
+  let lightTimer = null;
+
+  function renderWords([vi, en]) {
+    const box = $("stText");
+    box.innerHTML = "";
+    const langs = mode === "en" ? ["en"] : mode === "vi" ? ["vi"] : ["vi", "en"];
+    langs.forEach((lang, n) => {
+      const text = lang === "vi" ? vi : en;
+      const line = document.createElement(n ? "small" : "div");
+      lines[lang] = [];
+      const re = /\S+/g;
+      let m, last = 0;
+      while ((m = re.exec(text))) {
+        line.append(text.slice(last, m.index));
+        const w = document.createElement("span");
+        w.className = "w";
+        w.textContent = m[0];
+        const word = m[0].replace(/[.,!?:;"“”]/g, "");
+        w.addEventListener("click", () => {
+          narrationId++;                      // a single word doesn't finish the story
+          animate(w, "bounce");
+          say([{ vi: lang === "vi" ? word : "", en: lang === "en" ? word : "" }], undefined, lang);
+        });
+        line.appendChild(w);
+        lines[lang].push({ el: w, start: m.index, end: m.index + m[0].length });
+        last = m.index + m[0].length;
+      }
+      line.append(text.slice(last));
+      box.appendChild(line);
+    });
+    if (!langs.includes("vi")) lines.vi = [];
+    if (!langs.includes("en")) lines.en = [];
+  }
+
+  function lightAt(lang, charIndex) {
+    (lines[lang] || []).forEach(w => w.el.classList.toggle("on", charIndex >= w.start && charIndex < w.end + 1));
+  }
+  function lightOff() { clearInterval(lightTimer); Object.values(lines).flat().forEach(w => w.el.classList.remove("on")); }
+
+  /**
+   * Follow the voice: exact word positions when the browser reports them, otherwise an estimate.
+   * Only the newest narration may move or clear the highlight (an older, interrupted one can
+   * still report "ended" after the next page has started reading).
+   */
+  let activeFollower = null;
+  function follower() {
+    let exact = false;
+    const me = {
+      onStart(lang) {
+        activeFollower = me;
+        lightOff();
+        exact = false;
+        const started = Date.now(), msPerChar = lang === "vi" ? 78 : 66;   // about how fast the voice reads
+        lightTimer = setInterval(() => { if (!exact && activeFollower === me) lightAt(lang, Math.floor((Date.now() - started) / msPerChar)); }, 120);
+        lightAt(lang, 0);
+      },
+      onBoundary(lang, charIndex) { if (activeFollower !== me) return; exact = true; clearInterval(lightTimer); lightAt(lang, charIndex); },
+      onEnd() { if (activeFollower === me) lightOff(); },
+    };
+    return me;
+  }
+
+  // Each narration gets an id. Anything that interrupts it (tapping a character or a word, turning
   // the page) bumps the id first, so an interrupted last page doesn't count as "finished".
   let narrationId = 0;
   function readPage() {
     const pg = story.pages[page];
     const last = page === story.pages.length - 1;
     const id = ++narrationId;
-    speak(pg.text[0], pg.text[1], last ? () => { if (id === narrationId) finishStory(); } : undefined);
+    say([{ vi: pg.text[0], en: pg.text[1], ...follower() }], last ? () => { if (id === narrationId) finishStory(); } : undefined);
   }
 
   let finishedThisTime = false;

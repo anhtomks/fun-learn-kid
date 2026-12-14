@@ -29,7 +29,8 @@ function renderTabs(box, tabs, active, onPick) {
     b.innerHTML = `<span class="ico"></span><span class="txt"></span>`;
     b.querySelector(".ico").textContent = t.e;
     b.querySelector(".txt").textContent = mode === "en" ? t.en : t.vi;
-    b.addEventListener("click", () => { sfx.tap(); onPick(t); });
+    // Switching tabs cancels a "next question" that the previous tab scheduled after its praise
+    b.addEventListener("click", () => { sfx.tap(); roundToken++; onPick(t); });
     box.appendChild(b);
   });
 }

@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bé Vui Học">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fff8e7">
 <title>Bé Vui Học</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐣</text></svg>">
+<!-- Installable app: opened from the home screen it runs full screen, without the browser's buttons -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -171,6 +178,7 @@
   .palette {
     display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 4px;
   }
+  #palette { display: grid; grid-template-columns: repeat(2, 56px); gap: 10px; align-content: start; }
   .swatch {
     width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
     box-shadow: var(--shadow); border: 4px solid #fff;
@@ -254,7 +262,7 @@
   }
   #nameInput:focus { outline: none; border-color: var(--c2); }
   .avatar-pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-  .avatar-pick button { font-size: 40px; background: #f6f0e2; border-radius: 18px; aspect-ratio: 1; }
+  .avatar-pick button { font-size: clamp(24px, 8vw, 40px); min-width: 0; background: #f6f0e2; border-radius: 18px; aspect-ratio: 1; }
   .avatar-pick button.on { background: var(--c3); outline: 4px solid var(--ink); }
   .form-actions { display: flex; gap: 12px; justify-content: center; }
   .btn-main, .btn-ghost { font-size: 24px; font-weight: 800; padding: 12px 28px; border-radius: 20px; }
@@ -295,7 +303,11 @@
     .tile .en { font-size: 15px; }
   }
   @media (min-width: 900px) {
-    .tile { flex-basis: calc((100% - 64px) / 5); }
+    .tile { flex-basis: calc((100% - 80px) / 6); min-height: 112px; }
+    .tile .ico { font-size: 46px; }
+    /* one line per name, so every row of tiles is the same height */
+    .tile .vi, .tile .en { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .tile .vi { font-size: 20px; }
   }
 
   /* ---------- Letters & numbers ---------- */
@@ -408,8 +420,8 @@
     .profile-card { width: calc(50% - 12px); min-height: 190px; }
     .profile-card .av { font-size: 56px; }
     #cbPalette {
-      grid-template-columns: none; grid-template-rows: repeat(2, 60px);
-      grid-auto-flow: column; overflow-x: auto; justify-content: start;
+      grid-template-columns: none; grid-template-rows: repeat(3, 48px); grid-auto-columns: 48px;
+      grid-auto-flow: column; gap: 6px; overflow-x: auto; justify-content: center;
     }
     .tile .ico { font-size: 52px; }
     .tile .vi { font-size: 22px; }
@@ -419,6 +431,9 @@
     .choice { width: 88px; height: 88px; font-size: 48px; }
     .draw-wrap { flex-direction: column-reverse; }
     .palette { flex-direction: row; }
+    #palette { grid-template-columns: none; grid-template-rows: repeat(2, 48px); grid-auto-flow: column;
+      grid-auto-columns: 48px; justify-content: center; gap: 8px; }
+    #palette .swatch, #palette .round, #cbPalette .swatch, #cbPalette .round { width: 46px; height: 46px; font-size: 20px; }
   }
 </style>
 </head>
@@ -561,7 +576,16 @@
         <span class="ico">🎹</span><span class="vi">Nhạc cụ</span><span class="en">Music</span>
       </button>
       <button class="tile" style="background:#c7e37a" data-go="compare">
-        <span class="ico">⚖️</span><span class="vi">So sánh</span><span class="en">More or less</span>
+        <span class="ico">⚖️</span><span class="vi">Toán vui</span><span class="en">Math fun</span>
+      </button>
+      <button class="tile" style="background:#ffc2d1" data-go="feelings">
+        <span class="ico">😊</span><span class="vi">Cảm xúc</span><span class="en">Feelings</span>
+      </button>
+      <button class="tile" style="background:#b8c7ff" data-go="logic">
+        <span class="ico">🧠</span><span class="vi">Tư duy</span><span class="en">Thinking</span>
+      </button>
+      <button class="tile" style="background:#ffe08a" data-go="phonics">
+        <span class="ico">🔊</span><span class="vi">Âm đầu</span><span class="en">First sounds</span>
       </button>
     </div>
   </section>
@@ -992,7 +1016,8 @@ function stopVoice() {
 }
 
 /** Say one sentence with the computer voice; done() runs once afterwards. */
-function ttsSegment(text, lang, done) {
+/** onBoundary(charIndex) — optional, called as each word starts (when the browser's voice reports it). */
+function ttsSegment(text, lang, done, onBoundary) {
   if (!window.speechSynthesis) { done(); return; }
   if (!voices.length) loadVoices();
   let called = false, guard = null;
@@ -1004,6 +1029,7 @@ function ttsSegment(text, lang, done) {
   u.rate = 0.9;
   u.pitch = 1.1;
   u.onend = once; u.onerror = once;
+  if (onBoundary) u.onboundary = e => { if (!e.name || e.name === "word") onBoundary(e.charIndex); };
   pending.length = 0; pending.push(u);
   guard = setTimeout(once, 2500 + text.length * 180);   // safety net if onend never fires
   speechSynthesis.speak(u);
@@ -1025,7 +1051,7 @@ function say(parts, onDone, onlyLang) {
     if (!onlyLang && ((lang === "vi" && mode === "en") || (lang === "en" && mode === "vi"))) continue;
     for (const p of parts) {
       if (!p[lang]) continue;
-      queue.push({ text: p[lang], lang, url: p.key ? voiceURLs.get(voiceId(p.key, lang)) : null });
+      queue.push({ text: p[lang], lang, part: p, url: p.key ? voiceURLs.get(voiceId(p.key, lang)) : null });
     }
   }
   let finished = false;
@@ -1036,16 +1062,22 @@ function say(parts, onDone, onlyLang) {
     if (onDone) onDone();
   };
   pendingFinish = finish;
-  let i = 0;
+  let i = 0, prev = null;
+  // Parts may follow along: onStart(lang, text), onBoundary(lang, charIndex), onEnd(lang) — used to light up words
+  const ended = () => { if (prev && prev.part.onEnd) prev.part.onEnd(prev.lang); prev = null; };
   const next = () => {
-    if (token !== sayToken) return;            // interrupted (stopVoice already finished us)
+    if (token !== sayToken) { ended(); return; }   // interrupted (stopVoice already finished us)
+    ended();
     if (i >= queue.length) { finish(); return; }
     const seg = queue[i++];
-    if (!seg.url) { ttsSegment(seg.text, seg.lang, next); return; }
+    prev = seg;
+    if (seg.part.onStart) seg.part.onStart(seg.lang, seg.text);
+    const onB = seg.part.onBoundary ? idx => { if (token === sayToken) seg.part.onBoundary(seg.lang, idx); } : null;
+    if (!seg.url) { ttsSegment(seg.text, seg.lang, next, onB); return; }
     const a = new Audio(seg.url);
     voiceAudio = a;
     a.onended = a.onerror = () => { if (voiceAudio === a) voiceAudio = null; next(); };
-    a.play().catch(() => { if (token === sayToken) ttsSegment(seg.text, seg.lang, next); });
+    a.play().catch(() => { if (token === sayToken) ttsSegment(seg.text, seg.lang, next, onB); });
   };
   // Chrome drops utterances queued in the same tick as cancel(); wait briefly.
   speakTimer = setTimeout(next, 80);
@@ -3393,13 +3425,22 @@ if (!profiles.length) openForm(null);
 </script>
 <!-- Extra games, each in its own file (they use the helpers above) -->
 <script src="games/shared.js"></script>
+<script src="games/mascot.js"></script>
 <script src="games/puzzle.js"></script>
 <script src="games/sort.js"></script>
 <script src="games/story.js"></script>
 <script src="games/routine.js"></script>
 <script src="games/music.js"></script>
 <script src="games/compare.js"></script>
+<script src="games/feelings.js"></script>
+<script src="games/logic.js"></script>
+<script src="games/phonics.js"></script>
 <script src="games/screentime.js"></script>
+<script src="games/fullscreen.js"></script>
 <script src="games/parents.js"></script>
+<script src="games/rewards.js"></script>
+<!-- path.js after every game, so all of them can be part of the daily path -->
+<script src="games/path.js"></script>
+<script src="games/landscape.js"></script>
 </body>
 </html>

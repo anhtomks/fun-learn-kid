@@ -91,14 +91,27 @@
     speak("Kéo hình vào đúng cái bóng nhé!", "Drag each picture onto its shadow!");
 
     const area = $("pzArea");
-    area.className = "pz-area col";
     area.innerHTML = "";
-    const size = Math.max(84, Math.min(130, Math.floor((area.clientWidth - 40) / Math.min(n, 6)) - 14));
+    // Two layouts: shadows above the tray (tall screens), or side by side (phones turned sideways).
+    // Pick whichever gives the bigger pictures.
+    const W = area.clientWidth, H = area.clientHeight, gap = 12;
+    const stacked = Math.min(130, Math.floor((W - 40) / Math.min(n, 6)) - 14, Math.floor((H - 60) / 2) - gap);
+    const perRow = n > 3 ? Math.ceil(n / 2) : n;                  // side by side: up to 2 rows on each side
+    const rows = Math.ceil(n / perRow);
+    const sideBySide = Math.min(130, Math.floor((W / 2 - 50) / perRow) - gap, Math.floor((H - 40) / rows) - gap - 8);
+    const side = sideBySide > stacked;
+    const size = Math.max(56, side ? sideBySide : stacked);
+    area.className = side ? "pz-area" : "pz-area col";
     area.style.setProperty("--s", size + "px");
     const shadows = document.createElement("div");
     shadows.className = "pz-row";
     const tray = document.createElement("div");
     tray.className = "pz-row pz-tray";
+    if (side) {
+      // keep each side to its own columns so the two halves sit next to each other
+      const width = perRow * (size + gap) + 24 + "px";
+      shadows.style.maxWidth = tray.style.maxWidth = width;
+    }
     area.append(shadows, tray);
 
     const slots = picks.map((p, i) => {
