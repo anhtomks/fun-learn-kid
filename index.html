@@ -158,7 +158,7 @@
     max-width: 600px; width: 100%; margin: 0 auto; align-content: center; justify-items: center;
   }
   .balloon {
-    width: min(38vw, 200px); aspect-ratio: 4/5; border-radius: 50% 50% 48% 48%;
+    width: min(38vw, 200px, 24vh); aspect-ratio: 4/5;   /* 24vh: two rows of balloons always fit the height */ border-radius: 50% 50% 48% 48%;
     box-shadow: inset -14px -18px 0 rgba(0,0,0,.12), 0 8px 0 rgba(59,47,74,.15);
     position: relative;
   }
@@ -372,6 +372,11 @@
     animation: popin .4s backwards;
   }
   svg .trk { fill: none; stroke: #f3ead8; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+  .trace-board svg.demo-layer { pointer-events: none; transition: opacity .8s; }
+  svg .demo-line { fill: none; stroke: #ff9f43; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+  svg .demo-ring { fill: none; stroke: #ff5a5a; stroke-width: 1.4; opacity: .55; animation: demo-ring .9s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes demo-ring { from { transform: scale(.6); opacity: .8; } to { transform: scale(1.6); opacity: 0; } }
+  #traceDemoBtn.playing { background: var(--c3); animation: pulse 1s ease-in-out infinite; }
   svg .dash { fill: none; stroke: #8f84a0; stroke-width: 1.8; stroke-dasharray: 4 3.2; stroke-linecap: round; stroke-linejoin: round; }
   svg.done .dash { stroke: #2fb36a; }
   .trace-card svg .trk { stroke-width: 9; }
@@ -496,6 +501,7 @@
         <div class="trace-progress"><div id="traceBar"></div></div>
         <button class="round" id="traceNext" aria-label="Sau">▶️</button>
         <button class="round" id="traceClear" aria-label="Tô lại">🔄</button>
+        <button class="round" id="traceDemoBtn" aria-label="Xem mẫu">👀</button>
         <button class="round speak-btn" id="traceSay" aria-label="Nghe lại">🔊</button>
       </div>
       <div class="trace-main">
@@ -2973,6 +2979,7 @@ function traceSvg(item) {
 }
 
 function startTrace() {
+  stopTraceDemo();
   $("traceView").classList.add("hide");
   $("traceGrid").classList.remove("hide");
   $("traceTabs").classList.remove("hide");
@@ -3037,6 +3044,7 @@ function openTrace(i) {
   $("traceTabs").classList.add("hide");
   $("traceView").classList.remove("hide");
 
+  stopTraceDemo();
   const stage = $("traceStage");
   stage.innerHTML = "";
   const board = document.createElement("div");
@@ -3074,6 +3082,72 @@ function openTrace(i) {
   setTraceProgress(0);
   bindTraceCanvas(canvas);
   traceSpeak();
+  playTraceDemo();
+}
+
+/* ---------- Watch first: a finger draws each stroke in order, then the child traces ---------- */
+const DEMO_SPEED = 0.05;   // picture units per millisecond (an 80-unit stroke takes about 1.6 s)
+let traceDemo = null;
+
+function stopTraceDemo() {
+  if (!traceDemo) return;
+  cancelAnimationFrame(traceDemo.raf);
+  clearTimeout(traceDemo.fade);
+  traceDemo.layer.remove();
+  traceDemo = null;
+  $("traceDemoBtn").classList.remove("playing");
+}
+
+function playTraceDemo() {
+  stopTraceDemo();
+  const board = $("traceStage").querySelector(".trace-board");
+  if (!board) return;
+  const ns = "http://www.w3.org/2000/svg";
+  // Its own svg layer on top of the ink, so the demo is always visible but never blocks tracing
+  const layer = document.createElementNS(ns, "svg");
+  layer.setAttribute("viewBox", "0 0 100 110");
+  layer.setAttribute("class", "demo-layer");
+  board.appendChild(layer);
+  const strokes = [...board.querySelectorAll("svg:not(.demo-layer) .dash")].map(src => {
+    const len = src.getTotalLength();
+    const line = document.createElementNS(ns, "path");
+    line.setAttribute("d", src.getAttribute("d"));
+    line.setAttribute("class", "demo-line");
+    line.style.strokeDasharray = len;
+    line.style.strokeDashoffset = len;
+    layer.appendChild(line);
+    return { src, line, len, ms: Math.max(500, len / DEMO_SPEED) };
+  });
+  // Keep the numbered start dots visible on top of the orange strokes
+  board.querySelectorAll("svg:not(.demo-layer) > circle, svg:not(.demo-layer) > text").forEach(n => layer.appendChild(n.cloneNode(true)));
+  // The "finger": a pulsing dot with a pointing hand just below it
+  const pen = document.createElementNS(ns, "g");
+  pen.innerHTML = `<circle class="demo-ring" r="5"/><circle r="2.8" fill="#ff5a5a"/>
+    <text x="-2" y="13" font-size="12" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">👆</text>`;
+  layer.appendChild(pen);
+  $("traceDemoBtn").classList.add("playing");
+
+  let k = 0, t0 = performance.now();
+  traceDemo = { layer, raf: 0, fade: 0 };
+  const step = now => {
+    if (!traceDemo || traceDemo.layer !== layer) return;
+    if (k >= strokes.length) {
+      // Done: let the orange strokes fade away so the dashed guide is left for the child
+      pen.remove();
+      $("traceDemoBtn").classList.remove("playing");
+      layer.style.opacity = "0";
+      traceDemo.fade = setTimeout(() => { if (traceDemo && traceDemo.layer === layer) { layer.remove(); traceDemo = null; } }, 900);
+      return;
+    }
+    const s = strokes[k];
+    const p = Math.max(0, Math.min(1, (now - t0) / s.ms));
+    s.line.style.strokeDashoffset = s.len * (1 - p);
+    const pt = s.src.getPointAtLength(s.len * p);
+    pen.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
+    if (p >= 1) { k++; t0 = now + 300; }   // short pause before the next stroke
+    traceDemo.raf = requestAnimationFrame(step);
+  };
+  traceDemo.raf = requestAnimationFrame(step);
 }
 
 function traceSpeak() { if (traceItem) speak(traceItem.vi, traceItem.en); }
@@ -3118,6 +3192,7 @@ function bindTraceCanvas(canvas) {
     return { x: (e.clientX - r.left) * 100 / r.width, y: (e.clientY - r.top) * 110 / r.height };
   };
   canvas.addEventListener("pointerdown", e => {
+    stopTraceDemo();
     if (traceDone) return;
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
@@ -3201,6 +3276,7 @@ $("tracePrev").addEventListener("click", () => { sfx.tap(); openTrace(traceIndex
 $("traceNext").addEventListener("click", () => { sfx.tap(); openTrace(traceIndex + 1); });
 $("traceClear").addEventListener("click", () => { sfx.pop(); openTrace(traceIndex); });
 $("traceSay").addEventListener("click", () => { animate($("traceSay"), "bounce"); traceSpeak(); });
+$("traceDemoBtn").addEventListener("click", () => { sfx.tap(); playTraceDemo(); speak("Bé xem mẫu nhé!", "Watch first!"); });
 
 /* =========================================================
    PARENT VOICE — record your own voice for phrases the app says.
